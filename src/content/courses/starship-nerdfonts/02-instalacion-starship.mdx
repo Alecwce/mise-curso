@@ -1,0 +1,80 @@
+---
+title: "02. Instalación de Starship"
+duration: "10 min"
+icon: "Wrench"
+order: 2
+description: "Instalación cruzada usando cargo, brew o mise use starship@latest."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Terminal } from '@/components/course/Terminal';
+import { TerminalSim } from '@/components/course/TerminalSim';
+
+## Métodos de Instalación Pro
+
+Causita, puedes instalar Starship usando tu gestor preferido. Lo mejor es usar **mise** para tener la misma versión sincronizada en todas tus máquinas.
+
+<Terminal client:load initialCommand="mise use starship@latest" outputLines={["mise starship@1.22.1 ✓ installed", "starship activo en PATH ✓"]} />
+
+### Comandos de Instalación
+
+<CodeBlock lang="bash" filename="install-starship.sh" code={`# 1. Método Recomendado con Mise:
+mise use -g starship@latest
+
+# 2. Con Homebrew (macOS / Linux):
+brew install starship
+
+# 3. Con Cargo (Rust package manager):
+cargo install starship --locked
+
+# 4. Script oficial con Curl:
+curl -sS https://starship.rs/install.sh | sh
+`} />
+
+### Inicialización por Shell
+
+Agrega la línea correspondiente al final de tu archivo de configuración de shell:
+
+<CodeBlock lang="bash" filename="shell-init.sh" code={`# En Zsh (~/.zshrc):
+eval "$(starship init zsh)"
+
+# En Bash (~/.bashrc):
+eval "$(starship init bash)"
+
+# En Fish (~/.config/fish/config.fish):
+starship init fish | source
+`} />
+
+<TerminalSim
+  client:load
+  where="Laptop"
+  title="Instalación y Activación de Starship Prompt"
+  steps={[
+    {
+      cmd: "mise use -g starship@latest",
+      output: "mise starship@1.22.1 ✓ installed\nmise active in ~/.local/share/mise/installs/starship/1.22.1",
+      note: "Instala el binario compilado en Rust de Starship con mise."
+    },
+    {
+      cmd: "echo 'eval \"$(starship init zsh)\"' >> ~/.zshrc && source ~/.zshrc",
+      output: "",
+      note: "Inicializa el prompt Starship en Zsh al final de tu configuración."
+    },
+    {
+      cmd: "starship --version",
+      output: "starship 1.22.1 (rust 1.84.0)",
+      note: "¡Prompt activo! Con cero lag y detección instantánea de Git, Node y Python."
+    }
+  ]}
+/>
+
+<Callout type="warning" title="Ubicación de la inicialización">
+Coloca siempre `eval "$(starship init zsh)"` al **final** de tu `.zshrc`, justo después de cargar plugins y variables del sistema.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Ejecuta `mise use -g starship@latest` en tu terminal.
+2. Agrega `eval "$(starship init zsh)"` al final de tu `~/.zshrc`.
+3. Ejecuta `source ~/.zshrc` y disfruta de tu nuevo prompt.

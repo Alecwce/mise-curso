@@ -1,0 +1,54 @@
+---
+title: "04. Configuración starship.toml"
+duration: "15 min"
+icon: "Terminal"
+order: 4
+description: "Personaliza formatos, colores y tiempos de respuesta en ~/.config/starship.toml."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+
+## Tu Archivo Mágico `starship.toml`
+
+Causita, la configuración de Starship se maneja en un único archivo TOML ubicado en `~/.config/starship.toml`.
+
+Si el archivo no existe, simplemente créalo:
+
+```bash
+mkdir -p ~/.config && touch ~/.config/starship.toml
+```
+
+### Configuración Base Recomendada para Devs
+
+<CodeBlock lang="toml" filename="~/.config/starship.toml" code={`# Desactivar la línea en blanco inicial
+add_newline = false
+
+# Tiempo máximo para escanear archivos (en milisegundos)
+scan_timeout = 30
+
+# Reemplazar el símbolo de comando por defecto
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+
+# Formato personalizado del directorio
+[directory]
+truncation_length = 3
+style = "bold cyan"
+
+# Mostrar tiempo de ejecución de comandos si supera los 2 segundos
+[cmd_duration]
+min_time = 2_000
+style = "bold yellow"
+`} />
+
+<Callout type="warning" title="scan_timeout en proyectos grandes">
+Si trabajas en monorepos muy pesados, mantén `scan_timeout = 30` o `50`. Un timeout muy alto puede hacer que el prompt espere demasiado tiempo al verificar repositorios Git extensos.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Crea el archivo `~/.config/starship.toml`.
+2. Añade `add_newline = false` y cambia el `success_symbol` a `[❯](bold cyan)`.
+3. Presiona Enter en tu terminal y comprueba el cambio inmediato sin recargar nada.

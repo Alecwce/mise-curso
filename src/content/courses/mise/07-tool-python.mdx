@@ -1,0 +1,94 @@
+---
+title: "07. Guía Pro: Python con mise"
+duration: "10 min"
+icon: "Wrench"
+order: 7
+description: "Backend core:python • 1.3M+ descargas. Entornos virtuales y gestión ultra rápida con uv."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Python y Entornos Virtuales Sin Complicaciones
+
+`mise` compila e instala versiones de Python directamente mediante `core:python`, ofreciendo integración fluida con herramientas modernas de gestión de paquetes como `uv` y `poetry`.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Backend: core:python</Badge>
+  <Badge variant="lime">1,329,159 Descargas</Badge>
+  <Badge variant="pink">1,050 Versiones disponibles</Badge>
+</div>
+
+### Instalación de Python + UV
+
+Instala Python 3.13 junto con `uv` (el gestor ultra rápido en Rust):
+
+```bash
+mise use python@3.13 uv@latest
+```
+
+### Configuración de Entornos Virtuales Automáticos
+
+Puedes configurar `mise` para que cree y active un entorno virtual `.venv` de forma automática al hacer `cd` a tu proyecto:
+
+<CodeBlock lang="toml" filename="mise.toml" code={`[tools]
+python = "3.13"
+uv = "latest"
+
+[env]
+# Crear y activar venv automáticamente
+_.python.venv = { path = ".venv", create = true }
+`} />
+
+<Callout type="warning" title="Librerías de sistema en Linux">
+En algunas distribuciones Linux como Ubuntu/Debian, `python-build` puede requerir librerías previas (`build-essential`, `libssl-dev`, `zlib1g-dev`). Si la compilación falla, instala los encabezados del sistema.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Demuestra que dominas la gestión de Python con mise respondiendo este test rápido:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Python & Entornos Virtuales 🐍"
+  questions={[
+    {
+      q: "¿Qué herramienta moderna y ultrarrápida escrita en Rust se recomienda combinar con Python en mise?",
+      options: [
+        "uv",
+        "easy_install",
+        "pipenv-legacy"
+      ],
+      correct: 0,
+      explain: "'uv' es el rayo McQueen de Python: junto con mise tienes paquetes y entornos virtuales a la velocidad de la luz, causa."
+    },
+    {
+      q: "¿Cómo configuras tu mise.toml para que cree y active un entorno virtual (.venv) automáticamente al entrar al proyecto?",
+      options: [
+        "_.python.venv = { path = \".venv\", create = true } dentro de [env]",
+        "virtualenv = true en la sección [tools]",
+        "venv_auto = \".venv\" en [settings]"
+      ],
+      correct: 0,
+      explain: "Con '_.python.venv = { path = \".venv\", create = true }', mise te monta y activa el virtualenv en silencio apenas haces cd, bien bacán."
+    },
+    {
+      q: "Si la instalación de una versión de Python falla al compilar en Ubuntu/Debian con mise, ¿qué suele faltar?",
+      options: [
+        "Librerías y encabezados de desarrollo del sistema como build-essential, libssl-dev y zlib1g-dev",
+        "Permisos de superusuario para ejecutar mise",
+        "Instalar Java Runtime Environment previamente"
+      ],
+      correct: 0,
+      explain: "Al compilar Python desde el origen, el compilador necesita los headers de C (OpenSSL, zlib, build-essential). Los instalas y listo mano, cero dramas."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Ejecuta `mise use python@3.13`.
+2. Verifica la versión con `python3 --version`.
+3. Corre `mise exec python@3.13 -- python3 -c "import sys; print(sys.version)"`.

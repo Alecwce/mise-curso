@@ -1,0 +1,42 @@
+---
+title: "01. De Autocomplete a Agentes Autónomos en Terminal"
+duration: "10 min"
+icon: "Sparkles"
+order: 1
+description: "Comprende la diferencia entre autocompletado pasivo y agentes que planifican, ejecutan herramientas y verifican código."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { AgentLoopSequenceDiagram } from '@/components/diagrams/AgentLoopSequenceDiagram';
+
+## La evolución: De chatbots en pestañas web a agentes nativos en tu shell
+
+Mano, copiar y pegar código entre ChatGPT o Claude en el navegador y tu editor es un cuello de botella enorme. Los **Agentes de Terminal** (como Antigravity CLI, Claude Code y Aider) operan directamente dentro de tu entorno de trabajo: leen tu árbol de archivos, buscan con ripgrep, ejecutan comandos de compilación, interpretan errores y corrigen fallos de forma autónoma.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Agent Loop Autónomo</Badge>
+  <Badge variant="lime">Protocolo MCP Integrado</Badge>
+  <Badge variant="pink">Validación con Tests</Badge>
+</div>
+
+<AgentLoopSequenceDiagram client:load />
+
+### Las 3 Generaciones de Asistencia de IA
+
+1. **Generación 1 (Chatbots Web)**: Texto aislado. No conocen tu proyecto ni pueden correr comandos.
+2. **Generación 2 (Inline Autocomplete)**: Predicen la siguiente línea dentro del editor (GitHub Copilot), pero carecen de visión global.
+3. **Generación 3 (Agentes en Terminal)**: Reciben un objetivo (*goal*), planifican, ejecutan herramientas locales en bucle (*Agent Loop*) y no se detienen hasta que los tests pasan.
+
+### Las 3 Herramientas Líderes del Ecosistema
+
+| Agente | Creador / Modelo | Características Destacadas |
+| :--- | :--- | :--- |
+| **Antigravity CLI** | Google DeepMind (AGY) | Skills modulares, subagentes en background, arquitectura multi-herramienta |
+| **Claude Code** | Anthropic (Claude 3.7) | Integración nativa con Model Context Protocol (MCP) y CLI interactiva |
+| **Aider** | Paul Gauthier | Arquitectura de git repo map, edición precisa de AST y auto-commits |
+
+<Callout type="tip" title="El poder del Protocolo MCP">
+Los agentes se conectan a servidores locales mediante el estándar abierto **Model Context Protocol (MCP)**, permitiendo que cualquier herramienta CLI o base de datos sea utilizada por el LLM sin código intermediario propietario.
+</Callout>

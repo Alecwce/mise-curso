@@ -1,0 +1,155 @@
+---
+title: "10. CI/CD: Tests, Lint y Deploy automático"
+duration: "15 min"
+icon: "ShieldCheck"
+order: 10
+description: "Configura GitHub Actions para correr linters, tests con Vitest y desplegar a Cloudflare Pages."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Habla causa: De tu celular a producción sin tocar servidores
+
+Mano, el verdadero poder de programar desde el móvil se desbloquea cuando combinas `git push` con pipelines de **CI/CD**. Tú solo haces commit desde tu teléfono y los servidores de GitHub se encargan de validar el formato con Biome, correr los tests con Vitest y desplegar **de frente a producción sin tocar nada**.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">GitHub Actions CI/CD</Badge>
+  <Badge variant="lime">Cloudflare Pages Deploy</Badge>
+  <Badge variant="pink">Tests & Lint Automatizados</Badge>
+</div>
+
+### 1. Workflow de Validación (.github/workflows/ci.yml)
+
+Crea este archivo en la raíz de tu repositorio:
+
+<CodeBlock lang="yaml" filename=".github/workflows/ci.yml" code={`name: CI Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Validar tipos y linter
+        run: pnpm run check
+
+      - name: Ejecutar tests unitarios
+        run: pnpm test
+`} />
+
+### 2. Despliegue Automático a Cloudflare Pages
+
+Cloudflare Pages se integra nativamente con GitHub:
+
+1. Entra a tu panel de **Cloudflare Dashboard > Workers & Pages**.
+2. Selecciona **Create application > Pages > Connect to Git**.
+3. Selecciona tu repositorio y define los parámetros de build:
+   - **Framework preset**: `Astro`
+   - **Build command**: `pnpm build`
+   - **Output directory**: `dist`
+
+Cada vez que hagas `git push` desde tu terminal móvil en Termux, Cloudflare generará una URL de previsualización para tus ramas y desplegará en segundos a tu dominio de producción.
+
+<CodeBlock lang="yaml" filename=".github/workflows/deploy.yml" code={`name: Cloudflare Pages Direct Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+      - run: pnpm install
+      - run: pnpm build
+      - name: Publish to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=mi-web-app
+`} />
+
+<Callout type="tip" title="Monitoreo desde la Terminal">
+Puedes chequear el estado del deploy directamente desde tu celular con `gh run list` y `gh run view`.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Pon a prueba tu conocimiento en CI/CD y despliegue continuo en la nube:
+
+<Quiz
+  client:load
+  title="Reto Ninja: CI/CD & Deploy 🚀"
+  questions={[
+    {
+      q: "¿Qué comando de GitHub CLI (gh) te permite revisar el estado y progreso de tus workflows de GitHub Actions?",
+      options: [
+        "gh run list",
+        "gh ci restart-all",
+        "gh action download"
+      ],
+      correct: 0,
+      explain: "gh run list lista las ejecuciones recientes de pipelines indicando si pasaron con éxito (✓) o fallaron (✗)."
+    },
+    {
+      q: "¿Por qué es una buena práctica incluir '--frozen-lockfile' al correr 'pnpm install' en un pipeline de CI?",
+      options: [
+        "Para garantizar que se instalen exactamente las mismas versiones del lockfile sin actualizar nada por error",
+        "Para congelar el procesador y no sobrecalentar el servidor",
+        "Para no requerir conexión a internet"
+      ],
+      correct: 0,
+      explain: "--frozen-lockfile falla el pipeline si el pnpm-lock.yaml no coincide con package.json, asegurando builds reproducibles."
+    },
+    {
+      q: "¿Qué secrets de GitHub son requeridos comúnmente por 'cloudflare/wrangler-action' para desplegar a Pages?",
+      options: [
+        "CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID",
+        "GITHUB_PASSWORD y GITHUB_2FA",
+        "AWS_ACCESS_KEY y AWS_SECRET_KEY"
+      ],
+      correct: 0,
+      explain: "Wrangler necesita tu API Token y el ID de cuenta de Cloudflare para autenticar y desplegar el build de Pages de forma segura."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Agrega el archivo `.github/workflows/ci.yml` a tu proyecto.
+2. Haz `git commit -m "ci: add quality gate"` y sube con `git push`.
+3. Ejecuta `gh run list` para ver cómo GitHub ejecuta tus tests en la nube.

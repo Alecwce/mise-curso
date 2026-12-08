@@ -1,0 +1,79 @@
+---
+title: "02. Antigravity CLI: Automatización con Skills y Subagentes"
+duration: "12 min"
+icon: "Terminal"
+order: 2
+description: "Aprende a delegar tareas complejas a subagentes paralelos y extender capacidades con Skills de Antigravity."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { TerminalSim } from '@/components/course/TerminalSim';
+
+## Domina el CLI de Antigravity: Multi-agentes y Memoria de Trabajo
+
+**Antigravity** es el entorno agentic asistido por IA que permite dividir tareas grandes en subagentes especializados que investigan, ejecutan comandos y modifican código en paralelo.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Subagentes concurrentes</Badge>
+  <Badge variant="lime">Skills en Markdown / YAML</Badge>
+  <Badge variant="pink">Transcripts & Workspaces</Badge>
+</div>
+
+### Instalación e Inicialización de Antigravity CLI
+
+<CodeBlock lang="bash" filename="terminal" code={`# 1. Instalar el paquete oficial globalmente
+npm install -g @google/antigravity-cli
+
+# 2. Iniciar la sesión de pair programming
+agy
+`} />
+
+<TerminalSim
+  client:load
+  where="Laptop"
+  title="Sesión de Antigravity CLI con IA"
+  steps={[
+    {
+      cmd: "npm install -g @google/antigravity-cli",
+      output: "added 1 package in 3s\nfound 0 vulnerabilities",
+      note: "Instala el binario oficial de Antigravity en tu entorno local."
+    },
+    {
+      cmd: "agy",
+      output: "✨ Antigravity CLI v2.0 - DeepMind Agentic Pair Programmer\nConectado a workspace: ~/dev/mi-proyecto\nListo para recibir instrucciones.",
+      note: "Inicia el agente autónomo con acceso a herramientas de edición, terminal y análisis."
+    },
+    {
+      cmd: "agy \"/plan Refactoriza el componente Header para mejorar accesibilidad\"",
+      output: "🤖 Analizando src/components/Header.tsx...\n📋 Plan generado:\n1. Reemplazar div por elemento semántico <header>\n2. Añadir aria-label en botón de navegación\n3. Validar con Biome linter",
+      note: "El agente investiga el código y genera un plan estructurado antes de realizar cambios."
+    }
+  ]}
+/>
+
+### Estructura de una Skill en Antigravity
+
+Las Skills son carpetas reutilizables en `~/.gemini/antigravity-cli/skills/` que contienen instrucciones paso a paso:
+
+<CodeBlock lang="markdown" filename="~/.gemini/skills/mi-skill/SKILL.md" code={`---
+name: db-migrator
+description: Ejecuta migraciones de base de datos y genera esquemas TypeScript automáticamente
+---
+
+# Instrucciones de la Skill
+1. Analiza el esquema en src/db/schema.ts
+2. Corre pnpm run db:generate
+3. Verifica que no haya breaking changes
+`} />
+
+### Comandos y Slash Commands Esenciales
+
+- `/plan`: Genera un plan detallado antes de tocar cualquier archivo de código.
+- `/goal`: Activa modo persistente para tareas de larga duración que no se detienen hasta completar el objetivo.
+- `/learn`: Guarda lecciones aprendidas y reglas personalizadas para futuras sesiones.
+
+<Callout type="tip" title="Aislamiento seguro">
+Cada subagente opera en un espacio de trabajo con herramientas controladas, evitando modificaciones destructivas accidentales en tu sistema.
+</Callout>

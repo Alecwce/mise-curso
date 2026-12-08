@@ -1,0 +1,52 @@
+---
+title: "04. Temas Nativos y Powerlevel10k"
+duration: "15 min"
+icon: "Sparkles"
+order: 4
+description: "Personaliza tu prompt con robbyrussell, agnoster y Powerlevel10k para visualizar Git y estado."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+
+## Estilo y Estado Visual en tu Terminal
+
+Mano, tener información visual rápida en tu prompt (como en qué rama de Git estás, si hay cambios sin commitear o si el último comando falló) evita errores bobos de producción.
+
+### Cambiar de Tema en `~/.zshrc`
+
+Abre tu archivo `~/.zshrc` y busca la variable `ZSH_THEME`:
+
+<CodeBlock lang="bash" filename="~/.zshrc" code={`# Tema por defecto oficial (limpio y rápido)
+ZSH_THEME="robbyrussell"
+
+# Tema Agnoster (estilo Powerline con flechas)
+# ZSH_THEME="agnoster"
+
+# Selección aleatoria de tema cada vez que abres la terminal
+# ZSH_THEME="random"
+`} />
+
+### El Rey de los Temas: Powerlevel10k (P10k)
+
+Powerlevel10k es el tema más rápido, personalizable y popular del ecosistema Zsh.
+
+<CodeBlock lang="bash" filename="install-p10k.sh" code={`# 1. Clonar el repositorio oficial de Powerlevel10k
+git clone --depth=1 https://github.com/romkatv/powerlevel10k.git \${ZSH_CUSTOM:-\$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
+
+# 2. Configurar el tema en tu .zshrc
+# Edita ZSH_THEME="powerlevel10k/powerlevel10k"
+
+# 3. Recargar tu shell o ejecutar el asistente interactivo
+p10k configure
+`} />
+
+<Callout type="warning" title="Instala las fuentes Meslo Nerd Font">
+Para que los íconos de Git, Docker y OS en Powerlevel10k se vean perfectos sin cuadrados raros, instala las fuentes **MesloLGS NF** en tu sistema y selecciónalas en las preferencias de tu terminal (VS Code, iTerm2, Kitty o Warp).
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Abre tu `~/.zshrc` y cambia `ZSH_THEME` a `agnoster`.
+2. Ejecuta `source ~/.zshrc` en tu terminal para ver el cambio instantáneo.
+3. Entra a cualquier repositorio Git y comprueba cómo el prompt muestra la rama actual.

@@ -1,0 +1,94 @@
+---
+title: "05. Modos Pro, Registry & Trust"
+duration: "20 min"
+icon: "ShieldCheck"
+order: 5
+description: "Explora el catálogo oficial de alias, backends custom y configuración segura con mise trust."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { MiseCiCdDiagram } from '@/components/diagrams/MiseCiCdDiagram';
+import { Quiz } from '@/components/course/Quiz';
+
+## Nivel Senior: Aliases, Backends y Seguridad con `mise trust`
+
+Mano, llegaste al último módulo. Ya dominas herramientas, entornos y tareas. Ahora toca aprender los conceptos avanzados que usan los equipos pro de ingeniería: el catálogo **Registry**, los distintos **Backends** y el mecanismo de seguridad **Trust**.
+
+<MiseCiCdDiagram client:load />
+
+### Catálogo (Registry) y Backends
+
+Cuando ejecutas `mise use aws-cli`, no necesitas escribir la URL completa del binario. `mise` consulta su registro de shorthands que soporta múltiples fuentes:
+- **Core**: Herramientas nativas optimizadas (Node, Python, Go, Rust, Ruby, Zig).
+- **Aqua / GitHub**: Descarga directa de releases oficiales de GitHub.
+- **npm / Cargo / Go**: Binarios publicados en administradores de paquetes de lenguaje.
+
+<CodeBlock lang="toml" filename="mise.toml" code={`[settings]
+# Habilitar actualizaciones dinámicas del catálogo de herramientas
+registry_floating = true
+experimental = true
+
+[tools]
+# Instalación directa desde GitHub release u otro backend custom
+"cargo:ripgrep" = "14.1.0"
+"npm:typescript" = "5.6.3"
+`} />
+
+### Seguridad y `mise trust`
+
+Cuando clonas un repositorio desconocido de GitHub, el archivo `mise.toml` podría incluir comandos sospechosos en las tareas o variables de entorno. Por eso `mise` requiere que confíes explícitamente en la carpeta del proyecto antes de ejecutar cualquier script automático.
+
+- `mise trust`: Marca el directorio actual como seguro para ejecutar sus variables y tareas.
+- `mise trust --all`: Confía en todos los proyectos dentro de tu directorio de trabajo.
+
+<Callout type="warning" title="Jamás ejecutes 'mise trust' en repositorios dudosos">
+Antes de ejecutar `mise trust` en un repositorio clonado de internet, revisa siempre las secciones `[env]` y `[tasks]` de su `mise.toml` para asegurarte de que no haya comandos maliciosos.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Demuestra que dominas la configuración pro y la seguridad con mise respondiendo este test rápido:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Registry, Backends & Trust 🛡️"
+  questions={[
+    {
+      q: "¿Para qué sirve el comando 'mise trust' al entrar a un repositorio recién clonado?",
+      options: [
+        "Marca el directorio como seguro para habilitar la ejecución de sus variables de entorno y tareas",
+        "Cifra los archivos del proyecto con una contraseña maestra",
+        "Otorga permisos de administrador root a mise"
+      ],
+      correct: 0,
+      explain: "¡Exacto causa! 'mise trust' valida que confías en el mise.toml del repo para correr sus variables y tasks sin riesgos de seguridad."
+    },
+    {
+      q: "¿Cómo instalas herramientas directamente desde gestores como npm o Cargo dentro de tu mise.toml?",
+      options: [
+        "Usando prefijos de backend como 'npm:typescript' o 'cargo:ripgrep'",
+        "Escribiendo 'install_from_npm = true'",
+        "Clonando el código fuente en ~/.local/bin"
+      ],
+      correct: 0,
+      explain: "Mise reconoce prefijos como 'npm:' o 'cargo:' para descargar binarios directamente de sus registros oficiales, bien bacán."
+    },
+    {
+      q: "¿Por qué mise bloquea por defecto la ejecución automática de variables y tareas en proyectos nuevos de terceros?",
+      options: [
+        "Para evitar que repositorios maliciosos ejecuten código dañino en tu máquina al clonarlos sin tu consentimiento",
+        "Porque mise no tiene permisos para leer archivos TOML",
+        "Para obligarte a usar siempre Docker en todos tus proyectos"
+      ],
+      correct: 0,
+      explain: "Seguridad ante todo mano: si clonas un repo con comandos maliciosos en [env] o [tasks], mise los frena en seco hasta que le des 'mise trust'."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Ejecuta `mise trust` en tu directorio de trabajo actual.
+2. Añade un alias de herramienta como `"npm:prettier" = "latest"` en tu `mise.toml`.
+3. Corre `mise install` y verifica que Prettier se instaló correctamente mediante el backend de npm.

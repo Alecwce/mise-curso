@@ -1,0 +1,97 @@
+---
+title: "06. Guía Pro: Node.js con mise"
+duration: "10 min"
+icon: "Terminal"
+order: 6
+description: "Backend core:node • 2.3M+ descargas. Configuración de versiones y paquetes sin nvm."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Gestor de Node.js de Alto Rendimiento
+
+Node.js es la herramienta más descargada en el ecosistema de `mise`. A diferencia de `nvm` o `fnm`, `mise` administra Node.js utilizando el backend nativo `core-[#22D3EE]core:node` sin depender de scripts shell complejos.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Backend: core:node</Badge>
+  <Badge variant="lime">2,312,631 Descargas</Badge>
+  <Badge variant="pink">860 Versiones disponibles</Badge>
+</div>
+
+### Instalación y Uso Rápido
+
+Para fijar Node.js en tu proyecto actual:
+
+```bash
+mise use node@24
+```
+
+O si prefieres instalar la versión LTS más reciente:
+
+```bash
+mise use node@lts
+```
+
+### Configuración en `mise.toml`
+
+<CodeBlock lang="toml" filename="mise.toml" code={`[tools]
+node = "24.15.0"
+pnpm = "10.0.0"
+
+[env]
+NODE_ENV = "development"
+`} />
+
+<Callout type="warning" title="No mezcles nvm y mise">
+Si tienes `nvm` cargado en tu `.zshrc` o `.bashrc`, desactívalo antes de usar `mise`. De lo contrario, `nvm` sobreescribirá la variable `PATH` y bloqueará la versión seleccionada en tu `mise.toml`.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Demuestra que dominas la gestión de Node.js con mise respondiendo este test rápido:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Node.js & Ecosistema JS 🟢"
+  questions={[
+    {
+      q: "¿Qué comando utilizas para instalar y fijar la versión LTS más reciente de Node.js en tu proyecto?",
+      options: [
+        "mise use node@lts",
+        "nvm get lts",
+        "mise download node-latest"
+      ],
+      correct: 0,
+      explain: "¡Al toque causa! 'mise use node@lts' te baja la versión estable recomendada sin dar tantas vueltas."
+    },
+    {
+      q: "¿Por qué debes desactivar nvm de tu .zshrc o .bashrc antes de empezar a usar mise para Node?",
+      options: [
+        "Porque nvm puede sobreescribir el PATH y bloquear la versión declarada en tu mise.toml",
+        "Porque nvm borra la memoria RAM del sistema operativo",
+        "Porque nvm es incompatible con la arquitectura x64"
+      ],
+      correct: 0,
+      explain: "Si dejas nvm activo, sus scripts de shell interfieren con el PATH de mise y vas a renegar gratis con versiones cruzadas, mano."
+    },
+    {
+      q: "¿Cuál es la principal ventaja técnica del backend 'core:node' de mise frente a soluciones como nvm o fnm?",
+      options: [
+        "Descarga binarios precompilados optimizados y los gestiona nativamente en Rust sin subprocesos lentos de shell",
+        "Obliga a que Node corra en un contenedor LXC aislado",
+        "Convierte automáticamente todo tu código CommonJS a ESM"
+      ],
+      correct: 0,
+      explain: "El backend 'core:node' está integrado en el motor Rust de mise, entregando descargas instantáneas y cambio de versión con cero overhead, bien bacán."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Ejecuta `mise use node@24` en tu terminal.
+2. Comprueba con `node -v` que la versión cambió de inmediato.
+3. Corre `which node` para confirmar que apunta al binario gestionado por `mise`.

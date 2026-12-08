@@ -1,0 +1,174 @@
+---
+title: "10. Hooks: Tu Terminal con Piloto Automático"
+duration: "15 min"
+icon: "Webhook"
+order: 10
+description: "Automatiza acciones al hacer cd (enter/leave), post_install, carga automática de .env y servicios."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Habla causita: Automatiza tu flujo sin mover un solo dedo
+
+Mano, ¿cuántas veces al día haces `cd mi-proyecto`, te olvidas de correr `pnpm install`, o se te pasa prender la base de datos de Docker y terminas renegando gratis 20 minutos con errores de conexión?
+
+Con los **Hooks** y eventos de ciclo de vida de `mise`, tu terminal trabaja en piloto automático. En cuanto entras al directorio de tu chamba, mise puede ejecutar scripts de validación, alertarte sobre dependencias desactualizadas o levantar servicios auxiliares **de frente**.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Eventos: enter, leave, post_install</Badge>
+  <Badge variant="lime">0 shims • Cero lentazos en el prompt</Badge>
+  <Badge variant="pink">Automatización nativa en Rust</Badge>
+</div>
+
+---
+
+### 1. ¿Qué son los Hooks en mise?
+
+A diferencia de los scripts manuales que pegas en tu `.zshrc` y que convierten tu shell en una feria patronal con 3 segundos de lag al abrir cada pestaña, los hooks en `mise` se definen directamente en tu archivo de configuración y solo se disparan cuando las condiciones cambian.
+
+Los hooks más potentes son:
+- **`hooks.enter` / `hooks.cd`**: Se disparan al entrar a la carpeta del proyecto.
+- **`hooks.leave`**: Se ejecutan cuando sales del directorio.
+- **`hooks.post_install`**: Se activan automáticamente justo después de que `mise install` descargue una herramienta.
+
+---
+
+### 2. Configurando `enter` y `leave` en tu `mise.toml`
+
+Imagina que cada vez que entras a tu proyecto quieres verificar si hay migraciones pendientes, recordar un mensaje de equipo o verificar que Docker esté corriendo:
+
+<CodeBlock lang="toml" filename="mise.toml" code={`[tools]
+node = "24"
+pnpm = "10"
+
+[env]
+PROJECT_NAME = "ecommerce-latam"
+
+[hooks]
+# Se ejecuta apenas haces "cd" dentro de esta carpeta
+enter = """
+echo "🚀 ¡Bienvenido a \$PROJECT_NAME! Entorno cargado al 100%."
+if [ ! -d "node_modules" ]; then
+  echo "⚠️ Ojo causa: no tienes node_modules. Corriendo pnpm install..."
+  pnpm install
+fi
+"""
+
+# Se ejecuta cuando sales hacia otra carpeta
+leave = """
+echo "👋 Saliendo de \$PROJECT_NAME. Limpiando variables temporales..."
+"""
+`} />
+
+<Callout type="tip" title="Súper bacán: Detección inteligente">
+El hook `enter` no se dispara repetidamente si haces `cd` entre subdirectorios del mismo proyecto (`cd src/`, `cd tests/`). Solo corre cuando cruzas la frontera raíz del workspace. ¡Cero spam en tu terminal!
+</Callout>
+
+---
+
+### 3. El hook `post_install`: Configuración automática de herramientas
+
+¿Instalaste Python y siempre te olvidas de instalar `uv` o `pip`? ¿O instalaste Node y quieres asegurarte de que `corepack` esté habilitado? Usa `post_install`:
+
+<CodeBlock lang="toml" filename="mise.toml" code={`[tools]
+node = "24.15.0"
+python = "3.13"
+
+[hooks]
+post_install = """
+case "\$MISE_TOOL" in
+  node)
+    echo "⚡ Habilitando corepack para pnpm y yarn..."
+    corepack enable
+    ;;
+  python)
+    echo "🐍 Creando virtualenv automático si no existe..."
+    python -m venv .venv
+    ;;
+esac
+"""
+`} />
+
+---
+
+### 4. Carga Automática de `.env` y Orquestación de Servicios
+
+Mise monitorea archivos `.env` y `.env.local` de forma nativa. Si necesitas que al entrar al proyecto se active un contenedor de PostgreSQL o Redis en segundo plano, puedes combinar hooks con `mise tasks`:
+
+<CodeBlock lang="toml" filename="mise.toml" code={`[tools]
+node = "24"
+
+[tasks.db-up]
+description = "Levantar Postgres local en Docker"
+run = "docker compose up -d postgres redis"
+
+[tasks.db-down]
+description = "Pausar contenedores para ahorrar RAM en la laptop"
+run = "docker compose stop"
+
+[hooks]
+# Prende servicios al llegar a la chamba y apágalos al irte
+enter = "mise run db-up"
+leave = "mise run db-down"
+`} />
+
+<Callout type="warning" title="No metas comandos pesados bloqueantes">
+Mano, no pongas compilaciones de 5 minutos o llamadas lentazas a APIs en tu hook `enter`. Si un comando tarda 10 segundos, cada vez que abras la terminal en esa carpeta vas a sentir que tu laptop cuesta S/50 en el mercado negro. Mantén los hooks rápidos y atómicos.
+</Callout>
+
+---
+
+### Reto Ninja de la Lección 🥷
+
+Demuestra que dominas los Hooks de automatización en mise respondiendo este test rápido:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Hooks & Automatización 🪝"
+  questions={[
+    {
+      q: "¿Qué hook se ejecuta automáticamente en mise cuando ingresas a la carpeta de tu proyecto con 'cd'?",
+      options: [
+        "enter (o cd)",
+        "startup",
+        "onload"
+      ],
+      correct: 0,
+      explain: "¡Al toque causa! El hook 'enter' se activa al cruzar la frontera del proyecto para preparar todo tu entorno sin lag."
+    },
+    {
+      q: "¿Qué variable de entorno entrega mise dentro del hook 'post_install' para saber qué herramienta se acaba de instalar?",
+      options: [
+        "$MISE_TOOL",
+        "$CURRENT_PACKAGE",
+        "$INSTALLED_BIN"
+      ],
+      correct: 0,
+      explain: "Dentro de 'post_install', '$MISE_TOOL' te dice si se instaló node, python o bun para correr automatizaciones específicas, bien bacán."
+    },
+    {
+      q: "¿Por qué el hook 'enter' de mise no se vuelve a disparar al navegar entre subdirectorios como 'src/' o 'tests/' dentro del mismo proyecto?",
+      options: [
+        "Porque mise detecta los límites de la raíz del workspace y solo dispara el hook cuando cruzas su frontera",
+        "Porque mise desactiva la terminal en subcarpetas",
+        "Porque los subdirectorios no tienen permisos de lectura"
+      ],
+      correct: 0,
+      explain: "Detección inteligente pura mano: mise sabe que sigues en el mismo proyecto y te ahorra spam y retrasos innecesarios en el prompt."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. En la raíz de un proyecto de prueba, abre tu `mise.toml` y agrega un hook `enter` sencillo:
+   ```toml
+   [hooks]
+   enter = "echo '🇵🇪 Habla mano, mise activó el entorno sin lag'"
+   ```
+2. Sal del directorio (`cd ..`) y vuelve a entrar (`cd demo-mise`).
+3. Observa cómo mise ejecuta el hook automáticamente de frente.
+4. Agrega un hook `leave` para despedirte cuando cambies de repositorio. ¡Tu terminal nunca más estará abandonada!

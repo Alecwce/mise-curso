@@ -1,0 +1,151 @@
+[
+  {
+    "slug": "home",
+    "fuente": "mise.jdx.dev.md",
+    "concepto_en_una_frase": "Herramienta CLI políglota para gestionar versiones de herramientas de desarrollo, variables de entorno y tareas en un único archivo de configuración.",
+    "que_problema_resuelve": "Elimina el desorden de múltiples gestores independientes como nvm, rbenv, pyenv y direnv, unificando la configuración de entorno, herramientas y automatizaciones por proyecto.",
+    "comandos_clave": [
+      "mise use",
+      "mise install",
+      "mise run",
+      "mise activate"
+    ],
+    "ejemplo_codigo_limpio": "mise use node@26 python@3.13",
+    "conceptos_para_curso": [
+      "Unificación de entornos de desarrollo",
+      "Reemplazo de nvm, pyenv y direnv",
+      "Configuración centralizada con mise.toml",
+      "Activación transparente en la Shell"
+    ]
+  },
+  {
+    "slug": "getting-started",
+    "fuente": "mise.jdx.dev_getting-started.md",
+    "concepto_en_una_frase": "Guía de inicio rápido para instalar mise, activarlo en el shell e instalar las primeras herramientas del entorno de desarrollo.",
+    "que_problema_resuelve": "Permite a los desarrolladores comenzar rápidamente con mise mediante un proceso de instalación simple y activación directa en su terminal preferida.",
+    "comandos_clave": [
+      "curl https://mise.run | sh",
+      "mise activate",
+      "mise use --global node@22",
+      "mise use node@22"
+    ],
+    "ejemplo_codigo_limpio": "echo 'eval \"$(~/.local/bin/mise activate bash)\"' >> ~/.bashrc\nmise use --global node@22",
+    "conceptos_para_curso": [
+      "Instalación de mise con script oficial",
+      "Activación en Bash, Zsh y Fish shell",
+      "Configuración global vs configuración local de proyecto",
+      "Estructura inicial del archivo mise.toml"
+    ]
+  },
+  {
+    "slug": "installing-mise",
+    "fuente": "mise.jdx.dev_installing-mise.md",
+    "concepto_en_una_frase": "Compendio de métodos de instalación de mise en múltiples sistemas operativos y administradores de paquetes.",
+    "que_problema_resuelve": "Resuelve las diferencias entre sistemas operativos proporcionando métodos de instalación mediante script automatizado, Homebrew, Apt, dnf, Cargo o binarios precompilados.",
+    "comandos_clave": [
+      "curl https://mise.run | sh",
+      "brew install mise",
+      "apt install mise",
+      "cargo install mise"
+    ],
+    "ejemplo_codigo_limpio": "curl https://mise.run | sh",
+    "conceptos_para_curso": [
+      "Métodos de instalación multiplataforma (Linux, macOS, Windows)",
+      "Instalación en entornos de CI/CD y servidores",
+      "Integración con gestores de paquetes del sistema",
+      "Actualizaciones autogestionadas con mise self-update"
+    ]
+  },
+  {
+    "slug": "dev-tools",
+    "fuente": "mise.jdx.dev_dev-tools.md",
+    "concepto_en_una_frase": "Gestión y cambio dinámico de versiones de lenguajes y herramientas de desarrollo por directorio o de manera global.",
+    "que_problema_resuelve": "Resuelve los conflictos entre proyectos que requieren distintas versiones de lenguajes (Node, Python, Go, Ruby, Rust, etc.) sin contaminar la máquina del desarrollador.",
+    "comandos_clave": [
+      "mise use",
+      "mise install",
+      "mise ls",
+      "mise current",
+      "mise exec"
+    ],
+    "ejemplo_codigo_limpio": "mise use node@26.7.0 python@3.13\nmise exec node@26 -- node index.js",
+    "conceptos_para_curso": [
+      "Gestión de versiones de herramientas políglotas",
+      "Modo PATH directo sin sobrecoste de shims",
+      "Especificación de rangos y alias de versiones en mise.toml",
+      "Ejecución aislada de comandos con mise exec"
+    ]
+  },
+  {
+    "slug": "environments",
+    "fuente": "mise.jdx.dev_environments.md",
+    "concepto_en_una_frase": "Carga automática de variables de entorno, archivos .env y secretos específicos de proyecto al navegar por carpetas en la terminal.",
+    "que_problema_resuelve": "Sustituye la necesidad de herramientas adicionales como direnv o scripts de exportación manual para configurar variables o credenciales por proyecto.",
+    "comandos_clave": [
+      "mise set",
+      "mise unset",
+      "mise env",
+      "mise en"
+    ],
+    "ejemplo_codigo_limpio": "[env]\nNODE_ENV = 'development'\n_.file = '.env'\n_.path = ['./bin']",
+    "conceptos_para_curso": [
+      "Declaración de variables de entorno en mise.toml",
+      "Inclusión automática de archivos .env y plantillas",
+      "Modificación dinámica de la variable PATH",
+      "Manejo de secretos y perfiles de entorno"
+    ]
+  },
+  {
+    "slug": "tasks",
+    "fuente": "mise.jdx.dev_tasks.md",
+    "concepto_en_una_frase": "Ejecutor de tareas para construir, probar y desplegar proyectos con paralelismo predeterminado y verificación de archivos modificados.",
+    "que_problema_resuelve": "Reemplaza Makefiles complejos o scripts de package.json con un task runner integrado que hereda automáticamente las herramientas y variables de entorno definidas en mise.",
+    "comandos_clave": [
+      "mise run",
+      "mise watch",
+      "mise tasks ls"
+    ],
+    "ejemplo_codigo_limpio": "[tasks.build]\ndescription = \"Build CLI\"\nrun = \"cargo build\"\n\n[tasks.test]\ndescription = \"Run unit tests\"\ndepends = [\"build\"]\nrun = \"cargo test\"",
+    "conceptos_para_curso": [
+      "Definición de tareas en TOML y scripts en archivos independientes",
+      "Ejecución paralela y grafo de dependencias entre tareas",
+      "Modo watch para reconstrucción automática ante cambios",
+      "Variables de entorno inyectadas automáticamente a las tareas"
+    ]
+  },
+  {
+    "slug": "registry",
+    "fuente": "mise.jdx.dev_registry.md",
+    "concepto_en_una_frase": "Catálogo unificado de herramientas y alias por defecto disponibles para instalar directamente en mise.",
+    "que_problema_resuelve": "Simplifica la instalación de herramientas permitiendo usar nombres cortos sin necesidad de recordar URLs o repositorios completos.",
+    "comandos_clave": [
+      "mise use aws-cli",
+      "mise registry",
+      "mise cache clear"
+    ],
+    "ejemplo_codigo_limpio": "mise use aws-cli\nmise settings registry_floating=true",
+    "conceptos_para_curso": [
+      "Shorthands y alias oficiales del catálogo",
+      "Soporte de múltiples backends (Core, Aqua, GitHub, Cargo, npm, Go)",
+      "Registros flotantes y gestión de caché de la lista de herramientas"
+    ]
+  },
+  {
+    "slug": "github-readme",
+    "fuente": "github.com_jdx_mise.md",
+    "concepto_en_una_frase": "Visión general del proyecto mise como CLI integral para herramientas de desarrollo, variables de entorno y tareas.",
+    "que_problema_resuelve": "Unifica las tres capas fundamentales del desarrollo de software (herramientas, entorno y automatización) en una sola solución consistente.",
+    "comandos_clave": [
+      "curl https://mise.run | sh",
+      "mise use --global",
+      "mise set",
+      "mise run"
+    ],
+    "ejemplo_codigo_limpio": "[tools]\nterraform = \"1\"\naws-cli = \"2\"\n\n[env]\nTF_WORKSPACE = \"development\"\n\n[tasks.plan]\nrun = \"terraform plan\"",
+    "conceptos_para_curso": [
+      "Arquitectura integral de mise",
+      "Sintaxis completa del archivo mise.toml combinando herramientas, entorno y tareas",
+      "Estrategias de adopción en proyectos de equipo y flujos de CI/CD"
+    ]
+  }
+]

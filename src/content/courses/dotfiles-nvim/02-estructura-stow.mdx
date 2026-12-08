@@ -1,0 +1,89 @@
+---
+title: "02. Estructura pro con GNU Stow"
+duration: "10 min"
+icon: "FolderKey"
+order: 2
+description: "Crea symlinks limpios automáticamente desde tu carpeta ~/dotfiles hacia ~/.config sin copiar archivos a mano."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { TerminalSim } from '@/components/course/TerminalSim';
+
+## GNU Stow: El Gestor de Symlinks Definitivo
+
+Causita, andar copiando `cp ~/.zshrc ~/dotfiles/.zshrc` a mano cada vez que editas una línea es de la prehistoria. **GNU Stow** es una herramienta en C/POSIX que crea **enlaces simbólicos (symlinks)** automáticos desde tu carpeta central de dotfiles hacia tu carpeta `$HOME`.
+
+### Estructura de Directorios Organizada
+
+Crea una carpeta `~/dotfiles` estructurada por herramientas:
+
+```text
+~/dotfiles/
+├── zsh/
+│   └── .zshrc
+├── starship/
+│   └── .config/
+│       └── starship.toml
+├── nvim/
+│   └── .config/
+│       └── nvim/
+│           └── init.lua
+└── mise/
+    └── .config/
+        └── mise/
+            └── config.toml
+```
+
+### Comandos de GNU Stow en Acción
+
+<CodeBlock lang="bash" filename="stow-setup.sh" code={`# 1. Instalar GNU Stow
+# En Ubuntu/Debian: sudo apt install stow
+# En macOS: brew install stow
+
+# 2. Ir a tu carpeta de dotfiles
+cd ~/dotfiles
+
+# 3. Enlazar la configuración de zsh a tu $HOME (~/.zshrc)
+stow zsh
+
+# 4. Enlazar Neovim y Starship a ~/.config
+stow nvim
+stow starship
+
+# 5. Para remover los enlaces si deseas desinstalar:
+stow -D nvim
+`} />
+
+<TerminalSim
+  client:load
+  where="Laptop"
+  title="Creación Automática de Symlinks con GNU Stow"
+  steps={[
+    {
+      cmd: "cd ~/dotfiles && ls -1",
+      output: "nvim\nstarship\nzsh",
+      note: "Estructura modular lista en tu repositorio local ~/dotfiles."
+    },
+    {
+      cmd: "stow -v --target=$HOME zsh nvim starship",
+      output: "LINK: .zshrc => dotfiles/zsh/.zshrc\nLINK: .config/nvim => dotfiles/nvim/.config/nvim\nLINK: .config/starship.toml => dotfiles/starship/.config/starship.toml",
+      note: "GNU Stow detecta las rutas internas y crea los symlinks hacia tu directorio HOME."
+    },
+    {
+      cmd: "ls -la ~/.zshrc ~/.config/nvim",
+      output: ".zshrc -> dotfiles/zsh/.zshrc\n.config/nvim -> ../dotfiles/nvim/.config/nvim",
+      note: "¡Cero duplicación de archivos! Cualquier edición se refleja en tu repositorio Git."
+    }
+  ]}
+/>
+
+<Callout type="warning" title="Cuidado con los archivos preexistentes">
+Si ya tienes un archivo `~/.zshrc` real en tu `$HOME`, Stow dará un error del tipo `CONFLICT`. Elimina o renombra el archivo antiguo en `$HOME` antes de ejecutar `stow zsh`.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Instala `stow` usando `mise` o el gestor de paquetes de tu sistema operativo.
+2. Crea la estructura `mkdir -p ~/dotfiles/zsh` y mueve tu `.zshrc` ahí.
+3. Ejecuta `cd ~/dotfiles && stow zsh` y verifica con `ls -la ~/.zshrc` que sea un enlace simbólico (`.zshrc -> dotfiles/zsh/.zshrc`).

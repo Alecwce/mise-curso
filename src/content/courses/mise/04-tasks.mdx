@@ -1,0 +1,108 @@
+---
+title: "04. Task Runner Ultra Rápido"
+duration: "15 min"
+icon: "Zap"
+order: 4
+description: "Reemplaza Makefiles desordenados con [tasks], ejecuciones en paralelo y modo watch."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { MiseTasksDiagram } from '@/components/diagrams/MiseTasksDiagram';
+import { Quiz } from '@/components/course/Quiz';
+
+## Tareas en paralelo y sin Makefiles prehistóricos
+
+¿Sigues escribiendo `npm run build && npm run test` o lidiando con la sintaxis rara de tabulaciones en los `Makefile`? Causita, `mise` trae un **task runner** integrado que corre tareas en paralelo por defecto, verifica archivos modificados y tiene modo `watch` automático.
+
+<div className="my-4">
+  <Badge variant="lime">Paralelismo por defecto • Verificación de timestamps</Badge>
+</div>
+
+<MiseTasksDiagram client:load />
+
+### Definición de Tareas en `mise.toml`
+
+Puedes definir las tareas directamente dentro de tu archivo de configuración usando la sintaxis `[tasks.<nombre>]`.
+
+<CodeBlock lang="toml" filename="mise.toml" code={`[tasks.clean]
+description = "Limpiar directorio dist"
+run = "rm -rf dist"
+
+[tasks.build]
+description = "Compilar la aplicación"
+depends = ["clean"]
+run = "pnpm build"
+
+[tasks.test]
+description = "Correr suite de pruebas unitarias"
+depends = ["build"]
+run = "pnpm test"
+
+# Ejemplo Híbrido: Pipeline con Python + Bun
+[tasks.data-pipeline]
+description = "Ejecutar scraper en Python y servidor Bun"
+run = "python3 scripts/scrape.py && bun run server.js"
+
+[tasks.dev]
+description = "Iniciar servidor de desarrollo con watch"
+run = "astro dev"
+`} />
+
+### Comandos de ejecución
+
+- `mise run build`: Ejecuta la tarea `build` (y sus dependencias previas).
+- `mise run data-pipeline`: Ejecuta el pipeline combinado Python + Bun.
+- `mise watch build`: Escucha cambios en los archivos del proyecto y re-ejecuta la tarea automáticamente.
+
+<Callout type="warning" title="Dependencias circulares en tareas">
+Ten cuidado de no crear un bucle infinito en las dependencias (ej: `tasks.A` depende de `tasks.B` y viceversa). `mise` detectará el ciclo y detendrá la ejecución arrojando un error en la terminal.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Demuestra que dominas el Task Runner de mise respondiendo este test rápido:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Task Runner ⚡"
+  questions={[
+    {
+      q: "¿Cómo ejecutas una tarea definida como '[tasks.build]' en tu mise.toml?",
+      options: [
+        "mise run build",
+        "mise start build",
+        "mise execute build"
+      ],
+      correct: 0,
+      explain: "¡De una causa! Con 'mise run build' lanzas tu tarea declarada en mise.toml con todas sus dependencias en orden."
+    },
+    {
+      q: "¿Qué comando te permite escuchar cambios en los archivos del proyecto y re-ejecutar una tarea automáticamente?",
+      options: [
+        "mise watch <task>",
+        "mise listen <task>",
+        "mise live <task>"
+      ],
+      correct: 0,
+      explain: "'mise watch <tarea>' se queda vigilando tus archivos y vuelve a correr la tarea en caliente sin que muevas un solo dedo, mano."
+    },
+    {
+      q: "¿Qué ventaja clave ofrece el task runner de mise frente a un Makefile tradicional al ejecutar pipelines complejos?",
+      options: [
+        "Ejecuta tareas en paralelo por defecto, verifica dependencias con 'depends' y no sufre por errores de tabulación",
+        "Convierte automáticamente código Bash a Rust en tiempo real",
+        "Solo puede correr scripts escritos en TypeScript"
+      ],
+      correct: 0,
+      explain: "Mise corre en paralelo por defecto, resuelve dependencias declarativas con 'depends' y te libra de la tortura de los tabs de Makefiles, bien bacán."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Agrega la sección `[tasks.hola]` con `run = "echo 'Hola causa desde mise tasks!'"` en tu `mise.toml`.
+2. Ejecuta `mise run hola` en tu terminal.
+3. Prueba correr `mise tasks ls` para ver la lista de todas las tareas disponibles con su descripción.

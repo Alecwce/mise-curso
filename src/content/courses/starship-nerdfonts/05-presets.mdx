@@ -1,0 +1,45 @@
+---
+title: "05. Presets Oficiales de Starship"
+duration: "12 min"
+icon: "Zap"
+order: 5
+description: "Aplica estilos prediseñados (nerd-font-symbols, pastel-powerline, pure-preset) con un solo comando."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+
+## Estilos Listos para Usar en 1 Segundo
+
+Mano, no tienes que diseñar tu prompt desde cero. Starship incluye **presets oficiales** creados por la comunidad que puedes aplicar al instante.
+
+### Lista de Presets Oficiales Destacados
+
+1. **`nerd-font-symbols`**: Agrega íconos visuales a cada herramienta sin alterar tu disposición.
+2. **`pure-preset`**: Diseño ultra limpio inspirado en el famoso tema Pure de Zsh.
+3. **`pastel-powerline`**: Estilo con bloques de colores pastel suaves y flechas en degradé.
+4. **`bracketed-segments`**: Separación por corchetes elegantes.
+
+### Cómo Aplicar un Preset
+
+Usa el subcomando `starship preset`:
+
+<CodeBlock lang="bash" filename="apply-preset.sh" code={`# 1. Aplicar el preset Pure (minimalista)
+starship preset pure-preset -o ~/.config/starship.toml
+
+# 2. Aplicar el preset Pastel Powerline (bloques pastel)
+starship preset pastel-powerline -o ~/.config/starship.toml
+
+# 3. Aplicar Nerd Font Symbols
+starship preset nerd-font-symbols -o ~/.config/starship.toml
+`} />
+
+<Callout type="warning" title="Respalda tu starship.toml previo">
+El parámetro `-o` sobreescribe tu `~/.config/starship.toml`. Si habías escrito reglas personalizadas, haz una copia previa (`cp ~/.config/starship.toml ~/.config/starship.toml.bak`).
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Ejecuta `starship preset pure-preset -o ~/.config/starship.toml`.
+2. Revisa el nuevo diseño minimalista en tu terminal.
+3. Prueba luego `starship preset nerd-font-symbols -o ~/.config/starship.toml` para ver la versión enriquecida con íconos.

@@ -1,0 +1,127 @@
+---
+title: "03. Proot-Distro: Ubuntu en tu bolsillo"
+duration: "15 min"
+icon: "FolderKey"
+order: 3
+description: "Instala Ubuntu completo dentro de Termux con proot-distro, usuarios no-root y binds de almacenamiento."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Habla causa: ¿Termux Nativo o Contenedor Proot?
+
+Causita, aunque Termux nativo es bacán para comandos rápidos, muchos paquetes de Node o Python esperan la estructura estándar del sistema de archivos de Linux (`/usr/bin`, `/etc`, `/lib`) en vez del prefijo `/data/data/com.termux/files/usr/`.
+
+Aquí es donde entra **proot-distro**: es una herramienta que usa `ptrace` para emular `chroot` en espacio de usuario. **Es como tener WSL (Windows Subsystem for Linux), pero directamente en tu celular Android sin rootear nada.**
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Ubuntu 24.04 LTS</Badge>
+  <Badge variant="lime">Sin Root / Sin Modificar Android</Badge>
+  <Badge variant="pink">Ficheros POSIX Estándar</Badge>
+</div>
+
+### Instalación de Ubuntu con `proot-distro`
+
+```bash
+# 1. Instalar la herramienta proot-distro
+pkg install -y proot-distro
+
+# 2. Descargar e instalar la imagen oficial de Ubuntu
+proot-distro install ubuntu
+
+# 3. Entrar a la sesión de Ubuntu como root
+proot-distro login ubuntu
+```
+
+### Creación de un Usuario Dev con privilegios `sudo`
+
+Dentro de Ubuntu, trabajar como `root` todo el tiempo es mala práctica. Vamos a crear un usuario personal (por ejemplo `alex`) y darle permisos de administración:
+
+<CodeBlock lang="bash" filename="ubuntu-root-shell" code={`# Actualizar índices dentro de Ubuntu
+apt update && apt upgrade -y
+apt install -y sudo curl git zsh build-essential
+
+# Crear usuario alex con bash por defecto
+useradd -m -s /bin/bash alex
+passwd alex  # Elige una contraseña sencilla
+
+# Agregar al grupo sudo
+usermod -aG sudo alex
+
+# Salir de la sesión root
+exit
+`} />
+
+### Script Lanzador Automático (`~/ubuntu`)
+
+Para no escribir comandos largos cada vez que entres, crea un script lanzador ejecutable en tu carpeta home de Termux:
+
+<CodeBlock lang="bash" filename="~/ubuntu" code={`cat > ~/ubuntu << 'EOF'
+#!/bin/bash
+# Lanzador de Ubuntu en Proot con montajes compartidos
+proot-distro login ubuntu --user alex --shared-tmp --bind /sdcard:/sdcard
+EOF
+
+chmod +x ~/ubuntu
+`} />
+
+Ahora solo escribes `./ubuntu` o lo mueves a tu `PATH` (`mv ~/ubuntu $PREFIX/bin/ubuntu`) y listo: entras a tu Ubuntu con tu usuario y acceso directo a tu almacenamiento `/sdcard`.
+
+<Callout type="tip" title="Binds y Permisos">
+El flag `--bind /sdcard:/sdcard` monta la memoria de tu celular dentro de Ubuntu en `/sdcard`. Así puedes editar fotos, proyectos o PDFs compartidos al instante.
+</Callout>
+
+### Errores Comunes y Troubleshooting
+
+1. **Error de permisos en `/sdcard`**: Si intentas crear symlinks o ejecutar scripts en `/sdcard`, Android lo bloqueará por ser sistema de archivos FAT/FUSE. Guarda siempre tus repositorios dentro del home del usuario (`/home/alex/dev/`).
+2. **DNS no resuelve**: Si `apt update` falla, edita `/etc/resolv.conf` dentro de Ubuntu y agrega `nameserver 1.1.1.1` o `nameserver 8.8.8.8`.
+
+### Reto Ninja de la Lección 🥷
+
+Comprueba lo aprendido sobre proot y contenedores en Android:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Ubuntu en Proot 🐧"
+  questions={[
+    {
+      q: "¿Qué ventaja principal tiene proot-distro frente a Termux nativo?",
+      options: [
+        "Te da un sistema de archivos estándar de Linux (/usr, /etc, /lib) sin root",
+        "Aumenta la velocidad del procesador al 500%",
+        "Permite minar criptomonedas gratis"
+      ],
+      correct: 0,
+      explain: "proot emula chroot con ptrace, permitiendo que paquetes estándar de Ubuntu corran sin paths raros de Android."
+    },
+    {
+      q: "¿Por qué NO se deben compilar repositorios o crear symlinks directamente dentro de '/sdcard'?",
+      options: [
+        "Porque Android usa sistemas de archivos FAT/FUSE que restringen permisos POSIX",
+        "Porque se borran automáticamente a los 5 minutos",
+        "Porque gasta datos móviles de tu plan"
+      ],
+      correct: 0,
+      explain: "El almacenamiento compartido de Android no soporta permisos POSIX completos ni symlinks. Trabaja siempre en tu home (/home/usuario/)."
+    },
+    {
+      q: "¿Qué flag de 'proot-distro login' te permite montar la memoria del celular dentro de la distribución?",
+      options: [
+        "--bind /sdcard:/sdcard",
+        "--mount-all-devices-root",
+        "--force-hardlinks"
+      ],
+      correct: 0,
+      explain: "El flag --bind /sdcard:/sdcard expone tus descargas y fotos dentro de Ubuntu para compartir archivos al instante."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Instala `ubuntu` usando `proot-distro`.
+2. Crea tu usuario no-root y agrégalo a `sudo`.
+3. Crea el script `~/ubuntu` y pruébalo ejecutando `whoami` dentro de la distribución.

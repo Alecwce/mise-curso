@@ -1,0 +1,49 @@
+---
+title: "02. Instalación de Zsh"
+duration: "10 min"
+icon: "Wrench"
+order: 2
+description: "Instalar Zsh en Linux, macOS y WSL. Cambio de shell por defecto con chsh."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Terminal } from '@/components/course/Terminal';
+
+## Instalación Limpia en Todos los Sistemas
+
+Causita, instalar Zsh es súper sencillo en cualquier entorno de desarrollo moderno.
+
+<Terminal client:load initialCommand="which zsh" outputLines={["/usr/bin/zsh", "Zsh detectado correctamente ✓"]} />
+
+### Comandos de Instalación por Sistema Operativo
+
+<CodeBlock lang="bash" filename="install-zsh.sh" code={`# En Ubuntu / Debian / WSL:
+sudo apt update && sudo apt install -y zsh
+
+# En macOS (Homebrew):
+brew install zsh
+
+# En Fedora / RHEL:
+sudo dnf install zsh
+`} />
+
+### Establecer Zsh como tu Shell Principal (`chsh`)
+
+Una vez instalado, debes indicarle al sistema operativo que use Zsh cada vez que habras una ventana de terminal:
+
+<CodeBlock lang="bash" filename="change-shell.sh" code={`# Cambiar la shell por defecto del usuario actual
+chsh -s $(which zsh)
+
+# Cierra sesión o reinicia la terminal para aplicar el cambio
+`} />
+
+<Callout type="warning" title="Permisos en chsh">
+En algunos entornos de Linux o servidores corporativos, `chsh` te pedirá tu contraseña de usuario. Si te sale error de permisos, verifica que `/usr/bin/zsh` o `/bin/zsh` esté incluido en el archivo `/etc/shells`.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Ejecuta el comando de instalación correspondiente a tu SO.
+2. Ejecuta `chsh -s $(which zsh)` y confirma con tu contraseña.
+3. Cierra la ventana de tu terminal, vuélvela a abrir y comprueba con `echo $SHELL` que imprima `/bin/zsh` o `/usr/bin/zsh`.

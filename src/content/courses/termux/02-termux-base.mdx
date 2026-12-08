@@ -1,0 +1,130 @@
+---
+title: "02. Termux base: pkg, repos y storage"
+duration: "12 min"
+icon: "Wrench"
+order: 2
+description: "Instalación desde F-Droid, apps complementarias y configuración de almacenamiento sin renegar gratis."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { TerminalSim } from '@/components/course/TerminalSim';
+import { Quiz } from '@/components/course/Quiz';
+
+## Habla causa: Cuidado con la Play Store (versión muerta)
+
+Mano, el error número uno de todo principiante es buscar Termux en la Google Play Store. **¡No lo hagas!** Debido a cambios en las políticas de Android (API target level), la versión de Play Store fue descontinuada en 2020 y está completamente rota. Si la instalas desde ahí, vas a **renegar gratis** con repositorios que no responden y errores de certificados SSL.
+
+<Callout type="warning" title="Instala exclusivamente desde F-Droid o GitHub Releases">
+Descarga siempre el APK oficial desde **F-Droid** o desde los releases de GitHub (`github.com/termux/termux-app`). Es la única versión mantenida al día con soporte para arquitecturas modernas `aarch64`.
+</Callout>
+
+### Ecosistema de Apps Complementarias
+
+Para tener una experiencia completa en Android, instala estas extensiones oficiales desde F-Droid:
+
+- **Termux:API**: Permite a tus scripts acceder a hardware del teléfono (cámara, batería, portapapeles, notificaciones).
+- **Termux:Styling**: Cambia tipografías (Nerd Fonts) y paletas de colores de fondo fácilmente.
+- **Termux:Float**: Abre la terminal como una ventana flotante sobre cualquier app.
+- **Termux:Boot**: Ejecuta servicios o scripts en segundo plano cuando se enciende el teléfono.
+
+### Configuración inicial de Repositorios y Paquetes
+
+Una vez abierta la app por primera vez, ejecuta el selector de mirrors para elegir el servidor más rápido para Perú o Latinoamérica:
+
+```bash
+termux-change-repo
+```
+
+Selecciona **Main Repository** y luego elige el mirror de **Grimler** o **A1-Termux (Cloudflare CDN)** para descargas al toque.
+
+<CodeBlock lang="bash" filename="terminal" code={`# 1. Actualizar repositorios e índices de paquetes
+pkg update -y && pkg upgrade -y
+
+# 2. Instalar utilidades esenciales
+pkg install -y curl wget git jq nnn neovim openssh
+`} />
+
+### Acceso al Almacenamiento Interno (`termux-setup-storage`)
+
+Por seguridad, Android aísla el almacenamiento de cada aplicación. Para que Termux pueda leer y guardar archivos en tu carpeta `Downloads` o tarjeta SD, ejecuta:
+
+```bash
+termux-setup-storage
+```
+
+Android te mostrará un modal emergente pidiendo permiso de almacenamiento. Dale **Permitir**. Ahora tendrás symlinks directos en `~/storage/shared/` hacia tus descargas y documentos de Android.
+
+<TerminalSim
+  client:load
+  where="Termux"
+  title="Setup de Almacenamiento Android"
+  steps={[
+    {
+      cmd: "termux-setup-storage",
+      output: "[Termux] Solicitando acceso al almacenamiento compartido de Android...\n[System Modal] ¿Permitir que Termux acceda a fotos y archivos multimedia? -> [PERMITIR]",
+      note: "Android abrirá la ventana de permisos del sistema. Toca 'Permitir' al toque para habilitar los accesos."
+    },
+    {
+      cmd: "ls -la ~/storage",
+      output: "total 0\nlrwxrwxrwx 1 u0_a245 u0_a245 24 ago 16 12:00 downloads -> /storage/emulated/0/Download\nlrwxrwxrwx 1 u0_a245 u0_a245 24 ago 16 12:00 shared -> /storage/emulated/0\nlrwxrwxrwx 1 u0_a245 u0_a245 24 ago 16 12:00 pictures -> /storage/emulated/0/Pictures",
+      note: "Termux crea symlinks automáticos hacia tus carpetas reales de Android en /storage/emulated/0."
+    },
+    {
+      cmd: "ls ~/storage/shared/Download",
+      output: "documento.pdf  foto_vacaciones.jpg  proyecto_demo.zip",
+      note: "¡Listo causa! Ya puedes leer y guardar archivos de tu celular directamente desde la terminal sin cables."
+    }
+  ]}
+/>
+
+<Callout type="tip" title="Explorador de Archivos Ligero: nnn">
+Instala `nnn` (`pkg install nnn`) para navegar carpetas en la terminal con teclado o toques en pantalla, mucho más rápido que abrir exploradores pesados.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Pon a prueba lo aprendido en esta lección con el reto interactivo:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Termux Base 📱"
+  questions={[
+    {
+      q: "¿Por qué NO debes instalar Termux desde la Google Play Store en 2026?",
+      options: [
+        "Porque cuesta S/15 soles en la tienda",
+        "Porque fue descontinuada en 2020 y los repositorios están rotos",
+        "Porque solo funciona en teléfonos con root"
+      ],
+      correct: 1,
+      explain: "La versión de Play Store está congelada desde 2020 por políticas de Android. Debes instalarlo siempre desde F-Droid o GitHub Releases oficiales."
+    },
+    {
+      q: "¿Qué comando crea los enlaces hacia tus carpetas de descargas y documentos de Android?",
+      options: [
+        "pkg install android-storage",
+        "termux-setup-storage",
+        "termux-grant-sdcard"
+      ],
+      correct: 1,
+      explain: "termux-setup-storage solicita los permisos de almacenamiento a Android y crea symlinks en ~/storage/shared/."
+    },
+    {
+      q: "¿Para qué sirve el comando 'termux-change-repo'?",
+      options: [
+        "Para cambiar la tipografía del emulador",
+        "Para seleccionar el mirror más rápido con CDN cercano para tus paquetes",
+        "Para formatear la memoria interna del celular"
+      ],
+      correct: 1,
+      explain: "termux-change-repo te permite elegir mirrors de alta velocidad como Grimler o Cloudflare CDN para descargar paquetes al instante."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Corre `termux-change-repo` y elige un mirror con CDN global.
+2. Ejecuta `pkg update && pkg upgrade -y`.
+3. Corre `termux-setup-storage` y verifica con `ls ~/storage` que puedas ver tu carpeta `downloads`.

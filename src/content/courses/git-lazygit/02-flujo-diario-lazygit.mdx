@@ -1,0 +1,93 @@
+---
+title: "02. Flujo Diario y Productividad con Lazygit"
+duration: "15 min"
+icon: "Zap"
+order: 2
+description: "Staging interactivo por líneas (hunks), resolución visual de conflictos, rebase interactivo y git bisect en la terminal."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { LazygitWorkflowDiagram } from '@/components/diagrams/LazygitWorkflowDiagram';
+import { TerminalSim } from '@/components/course/TerminalSim';
+
+## Multiplica por 10 tu velocidad en Git con Lazygit
+
+Causita, estar escribiendo `git add -p`, `git commit -m "..."`, `git rebase -i HEAD~5` y resolviendo conflictos con texto plano en nano o vim te quita horas valiosas cada semana. **Lazygit** es una interfaz terminal (TUI) ultrarrápida escrita en Go que convierte cualquier operación compleja de Git en un atajo de teclado de un solo toque.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="lime">Hunk Staging interactivo</Badge>
+  <Badge variant="cyan">Interactive Rebase con una tecla</Badge>
+  <Badge variant="pink">Git Bisect visual</Badge>
+</div>
+
+<LazygitWorkflowDiagram client:load />
+
+### Instalación de Lazygit con `mise`
+
+No necesitas gestores de paquetes lentos ni compilar nada:
+
+<CodeBlock lang="bash" filename="terminal" code={`# Instalar globalmente con mise
+mise use -g lazygit@latest
+
+# Abrir en cualquier repositorio
+lazygit
+`} />
+
+<TerminalSim
+  client:load
+  where="Laptop"
+  title="Instalación y Verificación de Lazygit"
+  steps={[
+    {
+      cmd: "mise use -g lazygit@latest",
+      output: "mise lazygit@0.44.1 ✓ installed\nlazygit listo en tu PATH ⚡",
+      note: "Descarga el binario standalone en Go sin dependencias externas pesadas."
+    },
+    {
+      cmd: "lazygit --version",
+      output: "commit=v0.44.1, version=0.44.1, os=linux, arch=amd64",
+      note: "Comprueba que la TUI esté lista para abrirse en cualquier repositorio Git."
+    },
+    {
+      cmd: "git status -s",
+      output: " M src/layouts/BaseLayout.astro\n?? src/components/NewFeature.tsx",
+      note: "Cambios detectados: al ejecutar 'lazygit' podrás stagear archivos o líneas individuales con un solo toque."
+    }
+  ]}
+/>
+
+### Atajos de teclado que debes memorizar hoy mismo
+
+| Panel | Tecla | Acción en Lazygit | Equivalente en Git CLI |
+| :--- | :--- | :--- | :--- |
+| **Files (1)** | `Espacio` | Stagear / Unstagear archivo | `git add <file>` |
+| **Files (1)** | `v` | Modo selección de líneas en diff | `git add -p` |
+| **Files (1)** | `d` | Descartar cambios del archivo | `git restore <file>` |
+| **Commits (3)** | `c` | Crear nuevo commit | `git commit` |
+| **Commits (3)** | `A` | Amendear commit previo | `git commit --amend` |
+| **Commits (3)** | `s` | Squash con el commit de abajo | `git rebase -i` (squash) |
+| **Commits (3)** | `i` | Iniciar Rebase Interactivo | `git rebase -i <hash>` |
+| **Branches (2)**| `Espacio` | Cambiar de rama (Checkout) | `git checkout <branch>` |
+| **Branches (2)**| `b` | Marcar Good / Bad en Git Bisect| `git bisect good/bad` |
+
+### Flujo Pro: Limpiar commits antes de tu Pull Request
+
+1. Abre `lazygit` en tu terminal.
+2. Navega al panel de **Commits** (presiona `3`).
+3. Párate sobre el commit base desde donde quieres limpiar y presiona `i` para iniciar el rebase interactivo.
+4. Presiona `s` sobre los commits tipo `fix typo` para unirlos al commit principal (*squash*).
+5. Presiona `c` para guardar el historial limpio.
+6. Presiona `P` (*Shift + P*) para hacer `git push --force-with-lease`.
+
+<Callout type="warning" title="Usa siempre force-with-lease">
+Cuando hagas rebase en tu rama de feature, nunca uses `git push --force` a ciegas. `force-with-lease` protege los cambios remotos si alguien más subió código a la misma rama.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Instala Lazygit ejecutando `mise use -g lazygit@latest`.
+2. Abre `lazygit` en este proyecto.
+3. Presiona `1` (Files), navega a un archivo modificado, entra al diff con `Enter`, selecciona 3 líneas con `v` y presiona `Espacio` para stagear únicamente esas líneas.
+4. Presiona `c` y haz tu primer commit con mensaje convencional en 3 segundos.

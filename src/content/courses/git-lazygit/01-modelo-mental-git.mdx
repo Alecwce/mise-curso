@@ -1,0 +1,63 @@
+---
+title: "01. Modelo Mental de Git (Objetos, Refs & Worktrees)"
+duration: "12 min"
+icon: "FolderKey"
+order: 1
+description: "Comprende blobs, trees, commits, tags, HEAD y git worktree sin memorizar comandos a ciegas."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { GitObjectsDiagram } from '@/components/diagrams/GitObjectsDiagram';
+
+## Domina Git entendiendo su base de datos inmutable
+
+Mano, la mayoría de desarrolladores sufren con Git porque intentan memorizar comandos (`git merge`, `git rebase`, `git reset`) como si fueran hechizos mágicos. En realidad, Git es una base de datos clave-valor extremadamente simple y elegante, donde la clave es el hash criptográfico SHA y el valor es el contenido inmutable del objeto.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Objetos inmutables • SHA Indexing</Badge>
+  <Badge variant="lime">Refs & HEAD • Punteros ligeros</Badge>
+  <Badge variant="pink">Worktrees • Multi-rama sin clonar</Badge>
+</div>
+
+<GitObjectsDiagram client:load />
+
+### Los 4 Objetos Fundamentales en `.git/objects`
+
+1. **Blob**: Contiene los bytes en bruto del archivo. No tiene nombre ni permisos; si dos archivos en carpetas distintas tienen el mismo contenido exacto, Git solo guarda un único blob.
+2. **Tree**: Representa un directorio. Asocia nombres de archivo y permisos (`100644`, `100755`) con los hashes de los Blobs correspondientes o de otros Sub-Trees.
+3. **Commit**: Representa un snapshot en el tiempo. Apunta a un Tree raíz, a sus commits padres (*parents*), al autor, fecha y mensaje.
+4. **Tag**: Un puntero fijo e inmutable a un commit específico con firma PGP opcional.
+
+### Inspección Ninja con `git cat-file`
+
+Puedes ver exactamente qué hay dentro de la base de datos de Git con el comando de plomería `cat-file`:
+
+<CodeBlock lang="bash" filename="terminal" code={`# Ver el tipo de un objeto por su hash
+git cat-file -t 886ee52a
+
+# Ver el contenido exacto de un commit o tree
+git cat-file -p HEAD
+`} />
+
+### Git Worktrees: Trabaja en múltiples ramas sin hacer `stash`
+
+¿Alguna vez estabas a mitad de una feature compleja y te pidieron un hotfix urgente en producción? Con `git worktree` no necesitas hacer `stash` ni clonar el repositorio de nuevo:
+
+<CodeBlock lang="bash" filename="terminal" code={`# Crear una carpeta hermana vinculada a la rama hotfix
+git worktree add ../mi-app-hotfix hotfix/v1.2
+
+# Al terminar, borras el worktree limpiamente
+git worktree remove ../mi-app-hotfix
+`} />
+
+<Callout type="warning" title="El índice (.git/index) es tu red de seguridad">
+Antes de hacer commit, `git add` no modifica tu historial, solo prepara la estructura de trees y blobs en el staging area. Puedes revertir cualquier cambio antes del commit con `git restore --staged <archivo>`.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. En cualquier repo, corre `git cat-file -p HEAD` y observa cómo el commit apunta a un `tree` y a un `parent`.
+2. Corre `git cat-file -p <hash-del-tree>` para ver la lista de blobs y carpetas de ese snapshot.
+3. Crea un worktree con `git worktree add ../temp-branch` y verifica que ambas carpetas comparten la misma base de datos `.git`.

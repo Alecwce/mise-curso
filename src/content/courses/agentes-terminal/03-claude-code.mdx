@@ -1,0 +1,50 @@
+---
+title: "03. Claude Code: Agente de Terminal de Anthropic en Acción"
+duration: "15 min"
+icon: "Zap"
+order: 3
+description: "Configura Claude Code en tu terminal para refactorizaciones profundas, corrección de bugs y soporte nativo MCP."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+
+## Claude en tu línea de comandos con Claude Code
+
+**Claude Code** es la herramienta CLI oficial de Anthropic diseñada para interactuar con bases de código grandes mediante comandos de terminal concisos.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="lime">Instalación con mise / npm</Badge>
+  <Badge variant="cyan">Búsqueda semántica con ripgrep</Badge>
+  <Badge variant="pink">MCP Servers nativos</Badge>
+</div>
+
+### Instalación y configuración inicial
+
+<CodeBlock lang="bash" filename="terminal" code={`# Instalar globalmente
+npm install -g @anthropic-ai/claude-code
+
+# Iniciar sesión en cualquier repositorio
+cd mi-proyecto
+claude
+`} />
+
+### Casos de uso de alto impacto
+
+1. **Bug fixing a partir de stacktraces**:
+   ```bash
+   claude "arregla el error TypeError en src/components/SearchModal.tsx y corre los tests"
+   ```
+2. **Refactorización políglota**:
+   ```bash
+   claude "migra este endpoint de Express a Fastify manteniendo la misma cobertura de tests"
+   ```
+3. **Explicación y mapeo de arquitecturas**:
+   ```bash
+   claude "explica cómo fluyen los datos desde el layout hasta los componentes de diagrama"
+   ```
+
+<Callout type="warning" title="Permisos y Seguridad">
+Claude Code solicita confirmación interactiva antes de correr comandos destructivos como `rm -rf` o `git push --force`.
+</Callout>

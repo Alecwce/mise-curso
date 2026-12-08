@@ -1,0 +1,124 @@
+---
+title: "01. Bienvenida y Setup Ninja"
+duration: "10 min"
+icon: "Terminal"
+order: 1
+description: "Olvídate del desorden de nvm, pyenv y direnv. Instala mise y activa tu shell de frente."
+---
+
+import { Terminal } from '@/components/course/Terminal';
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Quiz } from '@/components/course/Quiz';
+import { TerminalSim } from '@/components/course/TerminalSim';
+
+## Habla causa: ¿Por qué seguir usando nvm si ya estamos en 2026?
+
+Seamos honestos, mano. Tu terminal parece feria patronal con tanto gestor independiente: `nvm` para Node, `pyenv` para Python, `rbenv` para Ruby y `direnv` para las variables. Cada que abres una pestaña nueva en la laptop, se demoran medio segundo en cargar esos shims lentazos.
+
+Ahí es donde entra **mise** (*mise-en-place*). Escrito en Rust puro, ultra veloz, y junta las 3 cosas claves en un solo binario:
+1. **Dev Tools**: Manejo de versiones de lenguaje.
+2. **Environments**: Carga de `.env` y variables dinámicas.
+3. **Tasks**: Correr scripts sin Makefiles feos.
+
+<Terminal client:load initialCommand="mise use node@26" />
+
+### Instalación y Activación Ninja
+
+<CodeBlock lang="bash" filename="terminal" code={`# 1. Instalar binario en ~/.local/bin
+curl https://mise.run | sh
+
+# 2. Activar en tu shell (zsh o bash)
+echo 'eval "$($HOME/.local/bin/mise activate zsh)"' >> ~/.zshrc
+source ~/.zshrc
+
+# 3. Verificar instalación
+mise --version
+`} />
+
+<TerminalSim
+  client:load
+  where="Laptop"
+  title="Instalación y Activación de Mise"
+  steps={[
+    {
+      cmd: "curl https://mise.run | sh",
+      output: "mise: downloading mise-v2026.1.0-linux-x64.tar.gz\nmise: installed successfully to ~/.local/bin/mise",
+      note: "Descarga el binario optimizado en Rust en ~/.local/bin sin pedirte permisos de root."
+    },
+    {
+      cmd: "echo 'eval \"$(~/.local/bin/mise activate zsh)\"' >> ~/.zshrc && source ~/.zshrc",
+      output: "mise: activated hook for zsh",
+      note: "El hook de shell permite que mise intercepte el PATH al hacer cd de forma instantánea."
+    },
+    {
+      cmd: "mise --version",
+      output: "2026.1.0 linux-x64 (Rust native)",
+      note: "¡Listo mano! Mise está activo y preparado para reemplazar nvm, pyenv y direnv."
+    }
+  ]}
+/>
+
+### Tu primer archivo `mise.toml`
+
+En la raíz de tu proyecto creas tu `mise.toml`. Olvídate de archivos `.nvmrc` o `.python-version` dispersos.
+
+<CodeBlock lang="toml" filename="mise.toml" code={`[tools]
+node = "26"
+python = "3.13"
+
+[env]
+NODE_ENV = "development"
+`} />
+
+<Callout type="warning" title="Ojo con la activación de Shell">
+Un error clásico de junior es instalar `mise` y querer usarlo de frente sin activarlo en el `.zshrc` o `.bashrc`. Si no lo activas, el PATH no se actualiza al cambiar de carpeta y vas a renegar gratis.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Demuestra que dominas el setup inicial respondiendo este test rápido:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Setup Mise ⚡"
+  questions={[
+    {
+      q: "¿Cuál es la principal ventaja de mise frente a nvm o pyenv en tu flujo diario?",
+      options: [
+        "Está escrito en Rust y reemplaza nvm, pyenv y direnv con 0 shims lentos",
+        "Es exclusivo para computadoras Mac con chip M3",
+        "Requiere pagar una suscripción en dólares por cada versión"
+      ],
+      correct: 0,
+      explain: "mise está desarrollado en Rust nativo y unifica gestión de versiones, variables de entorno y tasks sin el lag de los shims de nvm/pyenv."
+    },
+    {
+      q: "¿Qué archivo centraliza la configuración de herramientas en la raíz de tu proyecto?",
+      options: [
+        ".nvmrc",
+        "mise.toml",
+        "settings.json"
+      ],
+      correct: 1,
+      explain: "mise.toml declara las versiones de herramientas en [tools] y variables en [env] de forma unificada y reproducible."
+    },
+    {
+      q: "¿Qué paso es indispensable para que mise modifique el PATH automáticamente al hacer 'cd'?",
+      options: [
+        "Reiniciar la laptop 3 veces",
+        "Ejecutar 'eval $(mise activate zsh)' en tu archivo de configuración de shell",
+        "Instalar Docker Desktop"
+      ],
+      correct: 1,
+      explain: "Sin activar el hook de shell con 'eval $(mise activate ...)', la terminal no podrá inyectar los binarios al cambiar de carpeta y vas a renegar gratis."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Corre `curl https://mise.run | sh` en tu terminal.
+2. Añade `eval "$(~/.local/bin/mise activate bash)"` (o zsh) a tu archivo de configuración de shell.
+3. Crea una carpeta `demo-mise` y ejecuta `mise use node@26`.
+4. Comprueba con `node -v` que ya estás usando Node 26 directo.

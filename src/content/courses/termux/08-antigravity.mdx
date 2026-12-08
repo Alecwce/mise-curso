@@ -1,0 +1,119 @@
+---
+title: "08. Antigravity CLI: IA de Google en terminal"
+duration: "15 min"
+icon: "Sparkles"
+order: 8
+description: "Ejecuta agentes autónomos y pair programming con IA directamente en tu terminal móvil."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Habla causa: Tu pair programmer senior 24/7 en el bolsillo
+
+Mano, programar en una pantalla pequeña de celular podría ser tedioso si tuvieras que tipear cada línea de código a mano. Con **Antigravity CLI** (el avanzado agente autónomo de IA desarrollado por el equipo de Google DeepMind), delegas la creación de componentes, refactorizaciones y generación de tests directamente en tu terminal móvil.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">DeepMind Agentic AI</Badge>
+  <Badge variant="lime">Subagentes concurrentes</Badge>
+  <Badge variant="pink">MCP & Custom Skills</Badge>
+</div>
+
+### Instalación en Termux / Proot
+
+Tienes dos métodos de instalación según tu entorno:
+
+1. **Instalación Oficial**: Si estás dentro de Ubuntu Proot con Node 20+, instala el paquete oficial:
+```bash
+npm install -g @google/antigravity-cli
+```
+
+2. **Port Especializado para Termux Android**: Si estás en Termux nativo, puedes usar el binario optimizado para arquitecturas móviles:
+```bash
+# Repositorio optimizado para Android aarch64
+curl -sSL https://raw.githubusercontent.com/wallentx/antigravity-cli-termux/main/install.sh | bash
+```
+
+### Autenticación con Cuenta Google
+
+Inicia el agente por primera vez:
+
+```bash
+agy
+```
+
+El CLI generará una URL de autenticación segura. Ábrela en Chrome en tu celular, inicia sesión con tu cuenta de Google y copia el token de verificación.
+
+### Slash Commands Imprescindibles
+
+Antigravity incluye comandos especiales diseñados para flujos profesionales:
+
+- `/plan`: Pide al agente que investigue el código y te presente un plan paso a paso antes de tocar archivos.
+- `/grill-me`: El agente te hace preguntas específicas para afinar requerimientos antes de empezar.
+- `/learn`: Registra directrices y convenciones de arquitectura para recordarlas en futuras sesiones.
+- `/help`: Muestra la lista de herramientas, atajos y configuración activa.
+
+### Casos de Uso y Prompts Reales para Celular
+
+<CodeBlock lang="markdown" filename="prompts-de-ejemplo" code={`# 1. Crear un componente React/Astro accesible
+"Crea un componente SearchModal en React 19 con soporte de teclado (Escape, flechas), diseño Tailwind oscuro y soporte de tema responsivo."
+
+# 2. Agregar tests unitarios
+"Analiza src/lib/utils.ts y escribe una suite completa de pruebas unitarias con Vitest cubriendo todos los edge cases de formateo."
+
+# 3. Refactorizar y auditar accesibilidad
+"Revisa este archivo y corrige cualquier fallo de accesibilidad (aria-labels, contraste de color y roles semánticos)."
+`} />
+
+<Callout type="tip" title="Modo Desatendido y Subagentes">
+Antigravity puede invocar subagentes en segundo plano para investigar librerías o buscar referencias sin interrumpir tu conversación principal.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Pon a prueba tu conocimiento sobre agentes autónomos e IA en terminal:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Antigravity CLI 🧠"
+  questions={[
+    {
+      q: "¿Qué comando slash le pide a Antigravity que investigue el código y arme un plan antes de modificar archivos?",
+      options: [
+        "/plan",
+        "/destroy",
+        "/execute-fast"
+      ],
+      correct: 0,
+      explain: "/plan instruye al agente a analizar la base de código y presentar un plan detallado antes de hacer cambios."
+    },
+    {
+      q: "¿Cómo maneja Antigravity las tareas de investigación pesadas sin bloquear tu flujo de trabajo?",
+      options: [
+        "Lanza subagentes concurrentes en segundo plano con herramientas de solo lectura",
+        "Cierra la terminal y te envía un SMS",
+        "Borra el historial de comandos"
+      ],
+      correct: 0,
+      explain: "Los subagentes permiten explorar la documentación y el código en paralelo sin sobrecargar el contexto principal."
+    },
+    {
+      q: "¿Para qué sirve el slash command '/grill-me' en Antigravity?",
+      options: [
+        "Para que el agente te haga preguntas clave y resuelva ambigüedades antes de diseñar la solución",
+        "Para encender el ventilador del teléfono",
+        "Para reiniciar el servidor SSH"
+      ],
+      correct: 0,
+      explain: "/grill-me inicia una entrevista interactiva donde el agente afina tus requerimientos antes de escribir código."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Ejecuta `agy` y autentícate con tu cuenta.
+2. Pídele: *"Explica la estructura de este repositorio y genera un resumen de dependencias"*.
+3. Observa cómo analiza los archivos locales y responde al instante.

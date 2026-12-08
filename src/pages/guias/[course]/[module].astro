@@ -1,0 +1,33 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import CourseLayout from '@/layouts/CourseLayout.astro';
+
+export async function getStaticPaths() {
+  const courseEntries = await getCollection('courses');
+  return courseEntries.map((entry: CollectionEntry<'courses'>) => {
+    const parts = entry.id.split('/');
+    const course = parts[0];
+    const module = parts[1];
+    return {
+      params: { course, module },
+      props: { entry },
+    };
+  });
+}
+
+interface Props {
+  entry: CollectionEntry<'courses'>;
+}
+
+const { entry } = Astro.props;
+const { course, module } = Astro.params;
+const { Content, headings } = await render(entry);
+---
+
+<CourseLayout
+  title={entry.data.title}
+  currentSlug={`${course}/${module}`}
+  headings={headings}
+>
+  <Content />
+</CourseLayout>

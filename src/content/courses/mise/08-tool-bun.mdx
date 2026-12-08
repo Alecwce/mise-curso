@@ -1,0 +1,91 @@
+---
+title: "08. Guía Pro: Bun con mise"
+duration: "10 min"
+icon: "Zap"
+order: 8
+description: "Backend core:bun • 500k+ descargas. Runtime ultrarrápido y ejecuciones instantáneas."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Bun: Runtime y Bundler Ultrarrápido
+
+Bun se ha consolidado como la alternativa ultra rápida a Node.js. Con `mise`, puedes gestionar múltiples versiones de Bun sin necesidad de instalar scripts externos ni modificar manualmente tus variables del sistema.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Backend: core:bun</Badge>
+  <Badge variant="lime">509,638 Descargas</Badge>
+  <Badge variant="pink">211 Versiones disponibles</Badge>
+</div>
+
+### Uso de Bun en tu Proyecto
+
+Para fijar la versión más reciente de Bun:
+
+```bash
+mise use bun@latest
+```
+
+### Configuración en `mise.toml`
+
+<CodeBlock lang="toml" filename="mise.toml" code={`[tools]
+bun = "1.2"
+
+[tasks.dev]
+description = "Iniciar servidor ultra rápido con Bun"
+run = "bun run index.ts"
+`} />
+
+<Callout type="warning" title="Compatibilidad de APIs con Node.js">
+Aunque Bun es compatible con la inmensa mayoría de paquetes de npm, algunos módulos nativos en C++ antiguos pueden requerir Node.js. Puedes mantener ambos en tu `mise.toml` sin ningún conflicto.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Demuestra que dominas el runtime de Bun con mise respondiendo este test rápido:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Bun & Runtimes Modernos ⚡"
+  questions={[
+    {
+      q: "¿Cómo fijas la versión más reciente de Bun en tu proyecto usando mise?",
+      options: [
+        "mise use bun@latest",
+        "mise install bun-pro",
+        "bun setup --latest"
+      ],
+      correct: 0,
+      explain: "¡Al toque causita! 'mise use bun@latest' te descarga y configura el runtime de Bun en un abrir y cerrar de ojos."
+    },
+    {
+      q: "¿Pueden convivir Node.js y Bun simultáneamente en el mismo archivo mise.toml?",
+      options: [
+        "Sí, puedes declarar ambos en [tools] sin que generen conflictos en tu entorno",
+        "No, mise solo permite un único runtime de JavaScript a la vez",
+        "Solo si pagas la licencia Enterprise de mise"
+      ],
+      correct: 0,
+      explain: "Claro que sí mano: mise aísla cada binario y puedes alternar entre Node y Bun en tus tareas según lo necesites, bien bacán."
+    },
+    {
+      q: "Si una librería antigua con dependencias nativas compiladas en C++ falla bajo Bun, ¿cuál es el flujo recomendado con mise?",
+      options: [
+        "Mantener Node en [tools] para esa tarea específica y usar Bun para el resto de scripts de alto rendimiento",
+        "Formatear el disco duro e instalar Windows 98",
+        "Reescribir el binario de C++ a mano en ensamblador"
+      ],
+      correct: 0,
+      explain: "Senior que se respeta no se complica la vida: mantienes Node y Bun en mise.toml y corres cada script con la herramienta correcta, causa."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Ejecuta `mise use bun@latest`.
+2. Verifica la versión ejecutando `bun --version`.
+3. Crea un archivo `test.ts` con `console.log("¡Hola desde Bun!")` y ejecútalo con `bun test.ts`.

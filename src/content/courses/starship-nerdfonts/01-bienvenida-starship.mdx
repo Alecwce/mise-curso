@@ -1,0 +1,38 @@
+---
+title: "01. Por qué Starship > Prompt Clásico"
+duration: "10 min"
+icon: "Sparkles"
+order: 1
+description: "Reemplaza prompts estáticos con un indicador dinámico ultrarrápido escrito en Rust para cualquier shell."
+---
+
+import { Terminal } from '@/components/course/Terminal';
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+
+## Habla causa: ¿Por qué tu prompt actual se siente lento?
+
+Mano, la mayoría de temas tradicionales de shell ejecutan múltiples sub-procesos lentos en Bash o Zsh cada vez que presionas Enter. Esto causa ese pequeño "lag" fastidioso de 100ms a 300ms al navegar carpetas.
+
+**Starship** es un prompt minimalista, ultrarrápido y extremadamente personalizable escrito en **Rust**:
+1. **Rendimiento Puro**: Tiempos de renderizado de menos de 10ms.
+2. **Multi-shell Universal**: Funciona exactamente igual en Zsh, Bash, Fish, PowerShell y Nushell.
+3. **Mapeo Inteligente**: Solo muestra información relevante (ej: versión de Node si hay un `package.json`, rama Git si estás en un repo).
+
+<Terminal client:load initialCommand="starship --version" outputLines={["starship 1.22.1", "prompt ultra rápido activo ✓"]} />
+
+### Activación Rápida en tu Shell
+
+<CodeBlock lang="bash" filename="~/.zshrc" code={`# Añade la inicialización de Starship al final de tu .zshrc o .bashrc
+eval "$(starship init zsh)"
+`} />
+
+<Callout type="warning" title="Desactiva ZSH_THEME previa">
+Si estás utilizando Oh My Zsh, asegúrate de comentar la variable `ZSH_THEME=""` en tu `.zshrc` antes de activar Starship. De lo contrario, los temas chocarán y verás caracteres superpuestos.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Ejecuta `starship --version` en tu terminal.
+2. Comprueba que el tiempo de respuesta al presionar Enter es instantáneo.
+3. Ingresa a una carpeta con un proyecto de Node.js y observa cómo Starship detecta la versión automáticamente.

@@ -1,0 +1,19 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const courseEntries = await getCollection('courses');
+  const miseEntries = courseEntries.filter((entry: CollectionEntry<'courses'>) =>
+    entry.id.startsWith('mise/')
+  );
+
+  return miseEntries.map((entry: CollectionEntry<'courses'>) => {
+    const slug = entry.id.replace('mise/', '');
+    return {
+      params: { slug },
+    };
+  });
+}
+
+return Astro.redirect(`/guias/mise/${Astro.params.slug}`, 301);
+---

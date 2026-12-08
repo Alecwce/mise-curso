@@ -1,0 +1,156 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ModuleCard } from '@/components/course/ModuleCard';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import {
+  COURSES,
+  MISE_MODULES,
+  ZSH_MODULES,
+  STARSHIP_MODULES,
+  DOTFILES_MODULES,
+  DOCKER_MODULES,
+  MCP_MODULES,
+  GIT_MODULES,
+  CLI_RUST_MODULES,
+  AGENT_MODULES,
+  TERMUX_MODULES,
+  type CourseModuleItem,
+} from '@/lib/constants';
+import { Sparkles } from 'lucide-react';
+
+export async function getStaticPaths() {
+  return COURSES.map((c) => ({ params: { course: c.slug } }));
+}
+
+const { course } = Astro.params;
+const currentCourse = COURSES.find((c) => c.slug === course);
+
+if (!currentCourse) {
+  return Astro.redirect('/', 302);
+}
+
+let modules: CourseModuleItem[] = MISE_MODULES;
+if (course === 'zsh-ohmyzsh') {
+  modules = ZSH_MODULES;
+} else if (course === 'starship-nerdfonts') {
+  modules = STARSHIP_MODULES;
+} else if (course === 'dotfiles-nvim') {
+  modules = DOTFILES_MODULES;
+} else if (course === 'docker-dev') {
+  modules = DOCKER_MODULES;
+} else if (course === 'mcp-skills') {
+  modules = MCP_MODULES;
+} else if (course === 'git-lazygit') {
+  modules = GIT_MODULES;
+} else if (course === 'cli-rust') {
+  modules = CLI_RUST_MODULES;
+} else if (course === 'agentes-terminal') {
+  modules = AGENT_MODULES;
+} else if (course === 'termux') {
+  modules = TERMUX_MODULES;
+}
+
+const firstModuleSlug = modules[0]?.slug || '01-bienvenida';
+
+const courseLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  name: currentCourse.title,
+  description: currentCourse.seoDesc,
+  provider: {
+    '@type': 'Organization',
+    name: 'Dev Env Pro',
+    sameAs: 'https://mise-curso.pages.dev',
+  },
+  isAccessibleForFree: true,
+  inLanguage: 'es-PE',
+};
+---
+
+<BaseLayout
+  title={currentCourse.seoTitle}
+  description={currentCourse.seoDesc}
+>
+  {/* JSON-LD Course Schema */}
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(courseLd)} />
+
+  {/* Course Header Hero */}
+  <section class="relative overflow-hidden py-16 md:py-24 bg-anime-pattern border-b border-[#232326]">
+    <div class="mx-auto max-w-6xl px-6 text-center">
+      <div class="inline-flex items-center space-x-2 rounded-full border border-[#A3E635]/30 bg-[#A3E635]/10 px-4 py-1.5 mb-6 text-xs font-mono text-[#A3E635]">
+        <Sparkles className="h-3.5 w-3.5" />
+        <span>Guía Completa en Español • {modules.length} Módulos</span>
+      </div>
+
+      <h1 class="font-mono text-3xl font-extrabold tracking-tight md:text-5xl lg:text-6xl text-white">
+        {currentCourse.title}
+      </h1>
+
+      <p class="mx-auto mt-4 max-w-2xl text-sm md:text-base text-[#9CA3AF] leading-relaxed">
+        Esta guía de <strong class="text-white font-mono">{currentCourse.slug}</strong> en español te enseña paso a paso a configurar un entorno de desarrollo profesional, seguro y sin configuraciones complejas.
+      </p>
+
+      <div class="mt-8 flex justify-center">
+        <a href={`/guias/${course}/${firstModuleSlug}`}>
+          <Button variant="lime" size="lg" className="font-mono font-bold">
+            Empezar Lección 01 🚀
+          </Button>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* Module Grid */}
+  <section class="py-20 bg-[#0A0A0B]">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="text-center mb-12">
+        <Badge variant="cyan">Temario Oficial</Badge>
+        <h2 class="mt-3 font-mono text-2xl md:text-3xl font-bold text-white">
+          Módulos Prácticos de la Guía
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {modules.map((mod) => (
+          <ModuleCard
+            client:load
+            slug={`guias/${course}/${mod.slug}`}
+            order={mod.order}
+            title={mod.title}
+            duration={mod.duration}
+            icon={mod.icon}
+            description={mod.description}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* Free & Support Section */}
+  <section class="py-20 border-t border-[#232326] bg-[#15151A]/50">
+    <div class="mx-auto max-w-4xl px-6 text-center">
+      <Badge variant="lime" className="mb-3">100% Libre</Badge>
+      <h2 class="font-mono text-3xl font-bold text-white mb-8">Acceso Abierto para Toda la Comunidad</h2>
+
+      <Card variant="glow-pink" className="relative text-left border-[#F472B6]/40 p-8">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <h3 class="font-mono text-2xl font-bold text-white">{currentCourse.title}</h3>
+            <p class="text-sm text-[#9CA3AF] mt-1">Acceso libre de por vida a todos los módulos y actualizaciones.</p>
+            <div class="mt-4 font-mono text-3xl font-extrabold text-[#A3E635]">
+              S/0 <span class="text-xs font-normal text-[#9CA3AF]">/ 100% Gratis</span>
+            </div>
+          </div>
+
+          <a href={`/guias/${course}/${firstModuleSlug}`}>
+            <Button variant="lime" size="lg" className="w-full md:w-auto font-mono font-bold">
+              Leer Lección 01 Gratis
+            </Button>
+          </a>
+        </div>
+      </Card>
+    </div>
+  </section>
+</BaseLayout>

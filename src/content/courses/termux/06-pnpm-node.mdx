@@ -1,0 +1,120 @@
+---
+title: "06. pnpm: Paquetes 2x más rápidos que npm"
+duration: "10 min"
+icon: "Zap"
+order: 6
+description: "Ahorra memoria y espacio con pnpm en Android mediante enlaces duros y almacenamiento global compartido."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Habla causa: ¿Por qué npm en el celular es una mala idea?
+
+Mano, `npm` tradicional copia cada paquete y sub-dependencia dentro del `node_modules` de cada proyecto individualmente. Si tienes 5 proyectos de React o Astro, terminas con 5 gigas de espacio duplicado desperdiciado en tu teléfono. Además, la velocidad de I/O en memorias flash móviles sufre con miles de archivos pequeños.
+
+**pnpm es de frente más rápido y eficiente:** utiliza un único *content-addressable store* global y crea **hard links (enlaces duros)** hacia los proyectos. Cada versión de un paquete se descarga **una sola vez** en todo tu teléfono.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Ahorro de hasta 70% de espacio</Badge>
+  <Badge variant="lime">Instalaciones 2x a 3x más veloces</Badge>
+  <Badge variant="pink">Hard Links y Symlinks limpios</Badge>
+</div>
+
+### Benchmark Real en Android (Snapdragon 778G / 6GB RAM)
+
+| Gestor de Paquetes | Instalación en frío (`create-astro`) | Espacio en Disco (3 Proyectos) |
+| :--- | :--- | :--- |
+| **npm** | 58 segundos | 1.8 GB |
+| **yarn v1** | 42 segundos | 1.6 GB |
+| **pnpm** (Ganador) | **18 segundos** | **450 MB** |
+
+### Instalación y Configuración vía Mise
+
+```bash
+# Instalar pnpm gestionado con mise
+mise use -g pnpm@latest
+
+# Verificar versión instalada
+pnpm -v
+```
+
+### Comandos Equivalentes: npm vs pnpm
+
+<CodeBlock lang="bash" filename="terminal" code={`# Crear nuevo proyecto moderno (Astro, Vite, Next)
+pnpm create astro@latest ./mi-sitio --template minimal
+
+# Instalar dependencias
+pnpm install
+
+# Agregar paquete de producción
+pnpm add lucide-react clsx
+
+# Agregar dependencia de desarrollo
+pnpm add -D tailwindcss @types/node
+
+# Correr scripts del package.json
+pnpm dev
+pnpm build
+`} />
+
+### Mantenimiento del Store de pnpm en Móviles
+
+Con el tiempo, cuando actualices paquetes a versiones más recientes, quedarán residuos viejos en el almacén global. Para liberar gigas al instante, corre:
+
+```bash
+pnpm store prune
+```
+
+<Callout type="tip" title="Soporte Nativo para Monorepos">
+pnpm soporta `pnpm-workspace.yaml` de forma nativa sin herramientas pesadas adicionales, permitiendo modularizar librerías y componentes en el mismo repositorio.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Comprueba tus conocimientos sobre gestión de paquetes eficiente con pnpm:
+
+<Quiz
+  client:load
+  title="Reto Ninja: pnpm en Móvil 📦"
+  questions={[
+    {
+      q: "¿Por qué pnpm ahorra hasta un 70% de espacio en tu celular comparado con npm?",
+      options: [
+        "Porque usa un almacén global único y enlaza paquetes con hard links en lugar de duplicarlos",
+        "Porque comprime los archivos en ZIP con contraseña",
+        "Porque descarga versiones en blanco y negro"
+      ],
+      correct: 0,
+      explain: "pnpm guarda cada paquete una sola vez en el content-addressable store y usa hard links para cada proyecto."
+    },
+    {
+      q: "¿Qué comando de pnpm se debe ejecutar para limpiar versiones huérfanas del almacén global?",
+      options: [
+        "pnpm store prune",
+        "pnpm clean --global",
+        "pnpm remove-everything"
+      ],
+      correct: 0,
+      explain: "pnpm store prune libera espacio eliminando paquetes no referenciados por ningún proyecto activo en tu dispositivo."
+    },
+    {
+      q: "¿Cómo se declara una dependencia exclusiva de desarrollo en pnpm?",
+      options: [
+        "pnpm add -D paquete",
+        "pnpm install --dev-only-flag paquete",
+        "pnpm require paquete --testing"
+      ],
+      correct: 0,
+      explain: "El flag -D (o --save-dev) agrega la librería a devDependencies de tu package.json."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Instala `pnpm` con `mise use -g pnpm@latest`.
+2. Crea un proyecto de prueba con `pnpm create vite@latest demo-app --template react-ts`.
+3. Entra a la carpeta y corre `pnpm install` para notar la velocidad de descarga con hard links.

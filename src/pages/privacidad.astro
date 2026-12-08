@@ -1,0 +1,54 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { Badge } from '@/components/ui/badge';
+import { ShieldCheck } from 'lucide-react';
+---
+
+<BaseLayout title="Política de Privacidad | Dev Env Pro">
+  <div class="mx-auto max-w-4xl px-6 py-16">
+    <div class="text-center mb-12">
+      <Badge variant="cyan" className="mb-3">Transparencia Total</Badge>
+      <h1 class="font-mono text-3xl md:text-5xl font-extrabold text-white">
+        Política de Privacidad
+      </h1>
+      <p class="mt-3 text-sm text-[#9CA3AF]">
+        Última actualización: Agosto 2026
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-[#232326] bg-[#15151A] p-8 space-y-6 text-sm text-[#9CA3AF] leading-relaxed">
+      <div class="flex items-center space-x-3 text-[#22D3EE] font-mono font-bold text-lg border-b border-[#232326] pb-4">
+        <ShieldCheck className="h-6 w-6" />
+        <span>Nuestros Principios de Privacidad</span>
+      </div>
+
+      <section class="space-y-3">
+        <h3 class="font-mono text-base font-bold text-white">1. Cero Recolección de Datos Personales</h3>
+        <p>
+          En <strong>Dev Env Pro</strong> creemos firmemente en la privacidad de los desarrolladores. No solicitamos registros de usuario, correos electrónicos, nombres ni contraseñas. Puedes acceder a los 6 cursos y 41 lecciones de forma 100% libre.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="font-mono text-base font-bold text-white">2. Cookies y Analítica Anónima</h3>
+        <p>
+          No utilizamos cookies de rastreo ni servicios publicitarios de terceros. Solamente empleamos <strong>Cloudflare Web Analytics</strong> de forma estrictamente anónima para medir visitas y rendimiento del sitio sin rastrear la identidad de los usuarios.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="font-mono text-base font-bold text-white">3. Donaciones Voluntarias vía Yape</h3>
+        <p>
+          Los aportes realizados mediante código QR o número de Yape son donaciones 100% voluntarias dirigidas directamente a <strong>Alexander L.**</strong>. No procesamos ni almacenamos datos bancarios o tarjetas de crédito en nuestros servidores.
+        </p>
+      </section>
+
+      <section class="space-y-3">
+        <h3 class="font-mono text-base font-bold text-white">4. Almacenamiento Local (localStorage)</h3>
+        <p>
+          Tu progreso de lectura en los módulos se guarda de forma local en tu navegador utilizando la API estándar de <code class="text-[#22D3EE] font-mono">localStorage</code>. Esta información nunca se transmite a ningún servidor externo.
+        </p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

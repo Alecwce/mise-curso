@@ -1,0 +1,51 @@
+---
+title: "05. jq + jless: Procesamiento y Exploración Visual de JSON"
+duration: "12 min"
+icon: "FolderKey"
+order: 5
+description: "Transforma payloads JSON complejos, extrae propiedades y navega arrays interactivamente desde la terminal."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+
+## Domina JSON en la terminal sin scripts externos
+
+**jq** es la navaja suiza para consultar, transformar y filtrar datos JSON en pipelines de terminal. Para navegación interactiva y colapsar objetos grandes con teclado, **jless** es el visor ideal.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="lime">Filtros y Mapeos jq</Badge>
+  <Badge variant="cyan">Navegación vim en jless</Badge>
+  <Badge variant="pink">Extracción de Arrays</Badge>
+</div>
+
+### Consultas jq más utilizadas en el día a día
+
+<CodeBlock lang="bash" filename="terminal" code={`# 1. Formatear y colorear JSON
+cat package.json | jq .
+
+# 2. Extraer una propiedad específica
+jq '.scripts.build' package.json
+
+# 3. Filtrar un array de objetos
+curl -s https://api.github.com/repos/jdx/mise/commits | jq '.[0].commit.message'
+
+# 4. Transformar arrays en formato tabla TSV
+jq -r '.[] | [.slug, .title] | @tsv' catalog.json
+`} />
+
+### Exploración interactiva con `jless`
+
+<CodeBlock lang="bash" filename="terminal" code={`# Abrir cualquier archivo JSON grande en modo explorador
+jless data.json
+
+# Navegación:
+# j / k   : subir / bajar
+# h / l   : colapsar / expandir nodo
+# /       : buscar clave o valor
+`} />
+
+<Callout type="tip" title="Validación rápida de JSON">
+Usa `jq empty archivo.json` en tus scripts de CI/CD para comprobar si un archivo es JSON válido (devuelve código de salida 0 si es válido).
+</Callout>

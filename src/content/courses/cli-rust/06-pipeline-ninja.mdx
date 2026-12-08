@@ -1,0 +1,57 @@
+---
+title: "06. Pipelines Ninjas: Combinando fzf + rg + bat en tu Flujo Diario"
+duration: "15 min"
+icon: "ShieldCheck"
+order: 6
+description: "Construye funciones y scripts de terminal encadenando las herramientas de Rust para resolver problemas en segundos."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+
+## La verdadera magia de Unix: composición de herramientas ultrarrápidas
+
+La filosofía de Unix dice: *crea programas que hagan una sola cosa bien y que trabajen juntos*. Con las herramientas en Rust y Go, podemos armar flujos interactivos de siguiente nivel.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Búsqueda interactiva con rg + fzf</Badge>
+  <Badge variant="lime">Navegación de ramas Git con preview</Badge>
+  <Badge variant="pink">Scripts portables con mise</Badge>
+</div>
+
+### 1. Función Ninja: Buscar código con vista previa en tiempo real
+
+Agrega esta función a tu `~/.zshrc`:
+
+<CodeBlock lang="bash" filename="~/.zshrc" code={`# Buscar texto y abrir en Neovim en la línea exacta
+rf() {
+  rg --color=always --line-number --no-heading --smart-case "\${*:-}" |
+    fzf --ansi \
+        --color "hl:-1:underline,hl+:-1:underline:reverse" \
+        --delimiter : \
+        --preview 'bat --color=always {1} --highlight-line {2}' \
+        --preview-window 'up,60%,border-bottom,+{2}+3/3,~3' \
+        --bind 'enter:become(nvim {1} +{2})'
+}
+`} />
+
+### 2. Función Ninja: Checkout interactivo de ramas Git con log
+
+<CodeBlock lang="bash" filename="~/.zshrc" code={`# Cambiar de rama con vista previa de los últimos commits
+fbranch() {
+  git branch -a --color=always | grep -v '/HEAD\s' |
+    fzf --ansi --multi --tac --preview-window right:70% \
+        --preview 'git log -n 15 --color=always --stat --patch $(echo {} | tr -d " *")' |
+    sed "s/.* //" | sed "s#remotes/[^/]*/##" |
+    xargs git checkout
+}
+`} />
+
+<Callout type="tip" title="Agrega tus scripts a mise tasks">
+Puedes guardar estos pipelines como tareas en tu `.mise.toml` (`mise run search`, `mise run branch`) para compartirlos con todo tu equipo.
+</Callout>
+
+### Resumen del Curso y Siguiente Nivel
+
+Has transformado tu terminal de un entorno clásico y lento a una suite moderna, coloreada y optimizada en Rust. ¡Ahora estás listo para acelerar tu desarrollo con Agentes de IA en la terminal!

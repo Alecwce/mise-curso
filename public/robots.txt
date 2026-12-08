@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mise-curso.pages.dev/sitemap-index.xml

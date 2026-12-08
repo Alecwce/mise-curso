@@ -1,0 +1,51 @@
+---
+title: "05. Qué son las Agent Skills de Anthropic"
+duration: "10 min"
+icon: "Sparkles"
+order: 5
+description: "Descubre las carpetas de instrucciones reutilizables basadas en el sistema de archivos (SKILL.md) para dar conocimiento experto a la IA."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+
+## Agent Skills: Conocimiento Experto Reutilizable
+
+Mano, mientras que los servidores MCP le dan a la Inteligencia Artificial los **músculos** (acceso a herramientas y ejecutables), las **Agent Skills** le dan el **cerebro y la experiencia** (guías de diseño, patrones de código de tu empresa y reglas de arquitectura).
+
+### ¿Cómo Funciona una Skill?
+
+Una **Skill** es una carpeta en tu sistema de archivos que contiene un archivo principal **`SKILL.md`** con encabezados en YAML (**frontmatter**) y guías en Markdown.
+
+```text
+my-skill/
+├── SKILL.md          # Archivo de instrucciones y metadatos
+├── scripts/          # Scripts de apoyo (Python/Bash)
+└── references/       # Documentación adicional de referencia
+```
+
+### Estructura de `SKILL.md`
+
+<CodeBlock lang="markdown" filename="SKILL.md" code={`---
+name: mise-expert
+description: Skill experta para diagnosticar y configurar entornos mise-en-place en proyectos web.
+---
+
+# Instrucciones para la IA
+
+Cuando el usuario pida ayuda con su entorno de desarrollo:
+1. Revisa si existe un archivo \`mise.toml\` en la raíz.
+2. Comprueba que no existan conflictos con \`nvm\` o \`pyenv\` en su \`.zshrc\`.
+3. Recomienda el uso de \`mise run check\` para validación.
+`} />
+
+<Callout type="tip" title="Diferencia Clave: MCP vs Skills">
+- **MCP**: Proporciona herramientas API y código ejecutable (`node index.js`).  
+- **Skills**: Proporciona conocimiento de dominio, estándares de diseño y flujos de trabajo reutilizables en Markdown.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Explora el repositorio oficial `anthropics/skills` en GitHub.
+2. Revisa la estructura del archivo `SKILL.md`.
+3. Piensa en qué estándares de tu equipo podrías empaquetar en una Skill (ej: normas de componentes en React).

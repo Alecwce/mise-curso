@@ -1,0 +1,48 @@
+---
+title: "02. fzf: Búsqueda Difusa Interactiva para Historial y Archivos"
+duration: "12 min"
+icon: "FolderKey"
+order: 2
+description: "Convierte el historial de tu shell y la navegación de archivos en una experiencia difusa ultrarrápida."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+
+## Olvídate del `Ctrl + R` aburrido y navega con fzf
+
+**fzf** es un buscador difuso de propósito general para la línea de comandos. Te permite filtrar cualquier lista interactiva con tolerancia a errores tipográficos.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Ctrl + R Mejorado</Badge>
+  <Badge variant="lime">Ctrl + T Selección de Archivos</Badge>
+  <Badge variant="pink">Alt + C Salto de Carpetas</Badge>
+</div>
+
+### Activación de atajos de teclado en Zsh
+
+Agrega la integración nativa de `fzf` en tu archivo `~/.zshrc`:
+
+<CodeBlock lang="bash" filename="~/.zshrc" code={`# Activar keybindings oficiales de fzf
+source <(fzf --zsh)
+
+# Configurar vista previa con bat
+export FZF_DEFAULT_OPTS="--height 60% --layout=reverse --border --preview 'bat --style=numbers --color=always --line-range :500 {}'"
+`} />
+
+### Los 3 Atajos Esenciales
+
+1. **`Ctrl + R`**: Busca en el historial de comandos ejecutados con preview de comandos multilínea.
+2. **`Ctrl + T`**: Inserta la ruta del archivo seleccionado directamente en tu cursor actual.
+3. **`Alt + C`**: Hace `cd` interactivo hacia cualquier subdirectorio del proyecto.
+
+### Pipeline: Matar procesos interactivamente con fzf
+
+<CodeBlock lang="bash" filename="terminal" code={`# Buscar un proceso por nombre y cerrarlo en 1 segundo
+kill -9 $(ps aux | fzf | awk '{print $2}')
+`} />
+
+<Callout type="tip" title="Integración con Neovim">
+Plugins modernos como `telescope.nvim` y `fzf-lua` utilizan `fzf` por debajo para indexar proyectos enteros con miles de archivos en milisegundos.
+</Callout>

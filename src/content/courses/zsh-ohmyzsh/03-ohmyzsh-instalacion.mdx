@@ -1,0 +1,66 @@
+---
+title: "03. Setup de Oh My Zsh!"
+duration: "12 min"
+icon: "Zap"
+order: 3
+description: "Instalación automatizada con curl, respaldo de .zshrc y estructura interna de plugins."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { TerminalSim } from '@/components/course/TerminalSim';
+
+## Potencia tu Zsh con Oh My Zsh!
+
+**Oh My Zsh!** es un framework de código abierto impulsado por la comunidad con más de 300 plugins y 150 temas prediseñados. Convierte una terminal aburrida en un centro de mando con estado de Git, autocompletado avanzado y accesos rápidos.
+
+### Script de Instalación Oficial
+
+Antes de instalar, es una buena práctica sacar un respaldo de tu configuración actual `.zshrc`.
+
+<CodeBlock lang="bash" filename="install-ohmyzsh.sh" code={`# 1. Crear copia de seguridad de tu .zshrc
+cp ~/.zshrc ~/.zshrc.bak
+
+# 2. Ejecutar la instalación oficial de Oh My Zsh
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+`} />
+
+<TerminalSim
+  client:load
+  where="Ubuntu"
+  title="Instalador Oficial de Oh My Zsh"
+  steps={[
+    {
+      cmd: "cp ~/.zshrc ~/.zshrc.bak",
+      output: "",
+      note: "Respaldo preventivo de tu configuración existente antes de modificar nada."
+    },
+    {
+      cmd: "sh -c \"$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)\"",
+      output: "Cloning Oh My Zsh...\nUsing the Oh My Zsh template file and adding it to ~/.zshrc.\n\n         __                                     __   \n  ____  / /_     ____ ___  __  __   ____  _____/ /_  \n / __ \\/ __ \\   / __ `__ \\/ / / /  /_  / / ___/ __ \\ \n/ /_/ / / / /  / / / / / / /_/ /    / /_(__  ) / / / \n\\____/_/ /_/  /_/ /_/ /_/\\__, /    /___/____/_/ /_/  \n                        /____/                       \n\n...is now installed!",
+      note: "El script clona el framework en ~/.oh-my-zsh y genera tu nuevo .zshrc base."
+    },
+    {
+      cmd: "ls -d ~/.oh-my-zsh/* | head -n 4",
+      output: "/home/dev/.oh-my-zsh/custom\n/home/dev/.oh-my-zsh/lib\n/home/dev/.oh-my-zsh/plugins\n/home/dev/.oh-my-zsh/themes",
+      note: "Estructura modular lista: temas y plugins listos para activar en tu shell."
+    }
+  ]}
+/>
+
+### Estructura de Carpetas de Oh My Zsh
+
+Todo el framework se descarga en la carpeta oculta `~/.oh-my-zsh`:
+- `~/.oh-my-zsh/themes/`: Colección de temas instalados.
+- `~/.oh-my-zsh/plugins/`: Plugins oficiales (git, docker, node, etc.).
+- `~/.oh-my-zsh/custom/`: Tus temas y plugins personalizados descargados de GitHub.
+
+<Callout type="tip" title="Backup tu .zshrc siempre">
+El instalador de Oh My Zsh renombra tu `.zshrc` antiguo a `.zshrc.pre-oh-my-zsh`. Si tenías variables de entorno o PATH configurados previamente, los puedes copiar al nuevo `.zshrc`.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Corre el script de instalación de Oh My Zsh en tu máquina.
+2. Revisa el contenido de tu nuevo `~/.zshrc` ejecutando `cat ~/.zshrc | head -n 20`.
+3. Confirma que ves el banner de bienvenida de Oh My Zsh! en tu terminal.

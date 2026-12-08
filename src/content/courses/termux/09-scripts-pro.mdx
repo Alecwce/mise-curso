@@ -1,0 +1,137 @@
+---
+title: "09. Scripts pro: automatiza tu flujo"
+duration: "12 min"
+icon: "Wrench"
+order: 9
+description: "Automatiza la creación de proyectos, backups hacia la tarjeta SD y chequeo de salud con scripts en Bash."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Habla causa: Automatizar es de seniors
+
+Causita, estar escribiendo secuencias largas de comandos en el teclado táctil de tu teléfono es la forma más rápida de cansarse. Los seniors crean pequeños scripts en `~/.local/bin/` para resolver tareas repetitivas con un solo alias.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Heredoc (cat \<\< 'EOF')</Badge>
+  <Badge variant="lime">Scripts en ~/.local/bin</Badge>
+  <Badge variant="pink">Backups a /sdcard</Badge>
+</div>
+
+### El Poder del "Heredoc" (`cat > archivo << 'EOF'`)
+
+El patrón `cat > ruta << 'EOF'` permite crear archivos de configuración y scripts multilínea sin abrir un editor de texto interactivo:
+
+```bash
+cat > ~/.local/bin/saludo << 'EOF'
+#!/bin/bash
+echo "¡Habla causa! Entorno móvil listo para chambear 🚀"
+EOF
+chmod +x ~/.local/bin/saludo
+```
+
+### 1. Script `verificar`: Chequeo de Salud del Entorno
+
+<CodeBlock lang="bash" filename="~/.local/bin/verificar" code={`cat > ~/.local/bin/verificar << 'EOF'
+#!/bin/bash
+echo "🔍 === AUDITORÍA DE ENTORNO MÓVIL ==="
+echo "Node:       $(node -v 2>/dev/null || echo 'No instalado')"
+echo "pnpm:       $(pnpm -v 2>/dev/null || echo 'No instalado')"
+echo "Mise:       $(mise -v 2>/dev/null || echo 'No instalado')"
+echo "Git:        $(git --version 2>/dev/null || echo 'No instalado')"
+echo "GitHub CLI: $(gh --version 2>/dev/null | head -n 1 || echo 'No instalado')"
+echo "Espacio:    $(df -h /data | awk 'NR==2 {print $4 " libres de " $2}')"
+echo "====================================="
+EOF
+chmod +x ~/.local/bin/verificar
+`} />
+
+### 2. Script `nuevo-proyecto`: Wizard Multi-stack
+
+<CodeBlock lang="bash" filename="~/.local/bin/nuevo-proyecto" code={`cat > ~/.local/bin/nuevo-proyecto << 'EOF'
+#!/bin/bash
+echo "🚀 Selecciona el stack a inicializar:"
+echo "1) Astro 7 (Web / Documentación)"
+echo "2) Vite + React 19 + Tailwind"
+echo "3) Node.js API con Fastify"
+read -p "Opción [1-3]: " opt
+read -p "Nombre del proyecto: " name
+
+case $opt in
+  1) pnpm create astro@latest $name --template minimal ;;
+  2) pnpm create vite@latest $name --template react-ts ;;
+  3) mkdir -p $name && cd $name && pnpm init && pnpm add fastify ;;
+  *) echo "Opción inválida" ;;
+esac
+EOF
+chmod +x ~/.local/bin/nuevo-proyecto
+`} />
+
+### 3. Script `backup-sd`: Respaldo Automático a `/sdcard`
+
+<CodeBlock lang="bash" filename="~/.local/bin/backup-sd" code={`cat > ~/.local/bin/backup-sd << 'EOF'
+#!/bin/bash
+DEST="/sdcard/Backups-Dev"
+FECHA=$(date +"%Y-%m-%d_%H%M")
+mkdir -p "$DEST"
+
+echo "📦 Creando respaldo de dotfiles y proyectos..."
+tar -czf "$DEST/backup_dotfiles_$FECHA.tar.gz" -C $HOME .zshrc .gitconfig .ssh .config 2>/dev/null
+echo "✅ Respaldo guardado en: $DEST/backup_dotfiles_$FECHA.tar.gz"
+EOF
+chmod +x ~/.local/bin/backup-sd
+`} />
+
+<Callout type="tip" title="Agrega ~/.local/bin a tu PATH">
+Asegúrate de tener `export PATH="$HOME/.local/bin:$PATH"` en tu `~/.zshrc` para poder correr `verificar` o `nuevo-proyecto` desde cualquier directorio.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Comprueba tus habilidades en automatización con scripts en bash:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Scripts en Bash 🛠️"
+  questions={[
+    {
+      q: "¿Qué permiso de Linux es necesario otorgar a un script recién creado para poder ejecutarlo directamente?",
+      options: [
+        "chmod +x script",
+        "chmod 000 script",
+        "chown nobody script"
+      ],
+      correct: 0,
+      explain: "chmod +x añade el bit de ejecución (executable) al archivo para que la shell pueda correrlo."
+    },
+    {
+      q: "¿Qué utilidad tiene la sintaxis 'cat > archivo << 'EOF'' (Heredoc) en un entorno móvil?",
+      options: [
+        "Permite crear scripts y archivos multilínea de forma no interactiva sin abrir un editor de texto",
+        "Aumenta la velocidad de descarga 4G",
+        "Sirve para apagar la pantalla"
+      ],
+      correct: 0,
+      explain: "El Heredoc escribe bloques de código completos directo al archivo ahorrándote tipear dentro de un editor táctil."
+    },
+    {
+      q: "¿Por qué se debe agregar 'export PATH=\"$HOME/.local/bin:$PATH\"' en tu .zshrc?",
+      options: [
+        "Para que la shell encuentre y ejecute tus scripts personalizados desde cualquier carpeta sin escribir la ruta completa",
+        "Para habilitar el soporte de audio en la terminal",
+        "Para permitir el uso de mayúsculas en los comandos"
+      ],
+      correct: 0,
+      explain: "Al incluir ~/.local/bin en el PATH, tus binarios y scripts propios son reconocidos como comandos globales del sistema."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Crea los tres scripts en `~/.local/bin/`.
+2. Dale permisos con `chmod +x ~/.local/bin/*`.
+3. Ejecuta `verificar` para chequear el estado de tu sistema.

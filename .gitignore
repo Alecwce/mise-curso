@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Production output
+dist/
+
+# Astro temporary files
+.astro/
+
+# Cloudflare Wrangler local cache
+.wrangler/
+.vercel/
+
+# Environment secrets
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Logs and system files
+*.log
+.DS_Store
+.vscode/
+.idea/
+.playwright-cli/

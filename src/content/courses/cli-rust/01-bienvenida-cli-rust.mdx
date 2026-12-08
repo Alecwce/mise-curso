@@ -1,0 +1,60 @@
+---
+title: "01. La Revolución Rust en la Terminal (De grep/find a rg/fd)"
+duration: "10 min"
+icon: "Zap"
+order: 1
+description: "Descubre por qué las utilidades modernas en Rust superan por órdenes de magnitud a los comandos clásicos de Unix."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { RustCliArchitectureDiagram } from '@/components/diagrams/RustCliArchitectureDiagram';
+
+## La evolución de la terminal: de herramientas de 1970 a binarios Rust con SIMD
+
+Causita, las herramientas estándar de Unix (`grep`, `find`, `cat`, `ls`, `sed`) fueron creadas en los años 70 para discos duros mecánicos de 10 MB y procesadores mononúcleo. Hoy, en proyectos con miles de archivos en `node_modules` o monorepos masivos, intentar hacer un `grep` o `find` congela tu terminal.
+
+La nueva generación de herramientas CLI escritas en **Rust y Go** utiliza algoritmos de búsqueda paralela multihilo, instrucciones vectoriales SIMD de tu CPU y soporte nativo para UTF-8 y Nerd Fonts.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Zero Shims con mise</Badge>
+  <Badge variant="lime">Instrucciones SIMD & Multi-core</Badge>
+  <Badge variant="pink">Soporte Nativo .gitignore</Badge>
+</div>
+
+<RustCliArchitectureDiagram client:load />
+
+### Tabla Comparativa de Rendimiento y Características
+
+| Tarea | Comando Clásico (GNU) | Alternativa Rust / Moderna | Factor de Aceleración |
+| :--- | :--- | :--- | :--- |
+| **Buscar texto** | `grep -rn "texto" .` | `rg "texto"` (ripgrep) | **10x - 15x más rápido** |
+| **Buscar archivos** | `find . -name "*.ts"` | `fd -e ts` | **8x más rápido** |
+| **Ver archivos** | `cat archivo.ts` | `bat archivo.ts` | **Resaltado de sintaxis + Git** |
+| **Listar carpetas** | `ls -la` | `eza -la --icons --git` | **Iconos Nerd Fonts + Git Status** |
+| **Búsqueda difusa** | `history \| grep` | `fzf` | **Interactivo instantáneo** |
+| **Filtrar JSON** | Python / awk scripts | `jq` / `jless` | **Formateo y queries JSON** |
+
+### Instalación de todo el stack en 1 solo comando con `mise`
+
+Con `mise` no necesitas lidiar con `cargo install` (que compila por 10 minutos) ni dependencias sucias:
+
+<CodeBlock lang="bash" filename="terminal" code={`# Instalar binarios precompilados de alta velocidad
+mise use -g fzf@latest ripgrep@latest fd@latest bat@latest eza@latest jq@latest
+
+# Verificar que estén activos
+rg --version && fd --version && bat --version && eza --version
+`} />
+
+<Callout type="tip" title="Inyección automática en PATH">
+`mise` vincula los binarios directamente a tu PATH sin intermediarios ni shims bash lentos, garantizando latencia cero en cada ejecución.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Instala el stack con el comando `mise use -g` anterior.
+2. Compara el tiempo de búsqueda en este repositorio:
+   - Prueba: `time grep -rn "CourseLayout" src/`
+   - Luego prueba: `time rg "CourseLayout"`
+3. Observa cómo `rg` respeta automáticamente tu `.gitignore` y entrega el resultado con colores y número de línea.

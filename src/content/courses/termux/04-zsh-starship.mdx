@@ -1,0 +1,128 @@
+---
+title: "04. Zsh + Starship: Terminal Pro"
+duration: "12 min"
+icon: "Sparkles"
+order: 4
+description: "Transforma tu terminal con Zsh, Oh My Zsh, plugins esenciales y el prompt ultrarrápido Starship."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Habla causa: Dale estilo y velocidad a tu shell
+
+Mano, programar con el prompt blanco y negro por defecto de bash se siente deprimente. Vamos a dejar tu terminal bacán de frente configurando **Zsh**, **Oh My Zsh** y el prompt dinámico **Starship** escrito en Rust para que vuele sin lag.
+
+Olvídate de esos temas viejos con scripts lentazos de bash que demoran medio segundo en cada comando: Starship se ejecuta en milisegundos.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Zsh 5.9+</Badge>
+  <Badge variant="lime">Starship Prompt (Rust)</Badge>
+  <Badge variant="pink">JetBrainsMono Nerd Font</Badge>
+</div>
+
+### 1. Instalación de Zsh y Oh My Zsh
+
+Dentro de tu entorno Ubuntu (o en Termux nativo):
+
+```bash
+# Instalar Zsh y utilidades
+sudo apt update && sudo apt install -y zsh curl git
+
+# Instalar Oh My Zsh de forma desatendida
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+```
+
+### 2. Plugins Esenciales: Autosuggestions y Syntax Highlighting
+
+Clona los dos plugins que te ahorrarán escribir comandos largos en el teclado táctil:
+
+<CodeBlock lang="bash" filename="terminal" code={`# zsh-autosuggestions: Sugerencias automáticas basadas en tu historial
+git clone https://github.com/zsh-users/zsh-autosuggestions \${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
+
+# zsh-syntax-highlighting: Resaltado visual en tiempo real
+git clone https://github.com/zsh-users/zsh-syntax-highlighting.git \${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
+`} />
+
+### 3. Instalación de Starship Prompt
+
+```bash
+curl -sS https://starship.rs/install.sh | sh -s -- -y
+```
+
+### 4. Configuración del archivo `.zshrc` Optimizado
+
+<CodeBlock lang="bash" filename="~/.zshrc" code={`export ZSH="$HOME/.oh-my-zsh"
+ZSH_THEME=""  # Dejar vacío porque Starship manejará el prompt
+
+plugins=(
+  git
+  zsh-autosuggestions
+  zsh-syntax-highlighting
+)
+
+source $ZSH/oh-my-zsh.sh
+
+# Inicializar Starship al final
+eval "$(starship init zsh)"
+`} />
+
+### 5. Nerd Fonts con Termux:Styling
+
+Para que los iconos de carpetas, Git y lenguajes se vean perfectos:
+
+1. Abre la app **Termux:Styling** (o mantén presionada la pantalla en Termux y selecciona *More > Style*).
+2. Elige la tipografía **JetBrainsMono Nerd Font** o **FiraCode**.
+3. Selecciona una paleta de colores moderna como **Catppuccin** o **Tokyo Night**.
+
+<Callout type="warning" title="Troubleshooting: Error 'export not valid identifier'">
+Si al abrir Zsh ves errores como `export: not valid in this context`, revisa que no hayas puesto espacios alrededor del signo `=` en las variables de tu `.zshrc` (ejemplo: usa `export FOO="bar"` y NUNCA `export FOO = "bar"`).
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Pon a prueba tu dominio sobre personalización de Zsh y Starship:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Zsh & Starship 🚀"
+  questions={[
+    {
+      q: "¿Por qué se deja 'ZSH_THEME=\"\"' vacío en el archivo .zshrc al usar Starship?",
+      options: [
+        "Porque Starship toma el control completo del renderizado del prompt",
+        "Porque Zsh ya no soporta temas en 2026",
+        "Porque si pones un tema se apaga la pantalla"
+      ],
+      correct: 0,
+      explain: "Al dejar ZSH_THEME vacío, evitas conflictos y dejas que el binario ultrarrápido de Starship maneje el prompt."
+    },
+    {
+      q: "¿Qué app complementaria de F-Droid permite aplicar fuentes Nerd Fonts como JetBrainsMono en Termux?",
+      options: [
+        "Termux:Styling",
+        "Termux:Camera",
+        "Termux:Widget"
+      ],
+      correct: 0,
+      explain: "Termux:Styling te permite cambiar la tipografía a Nerd Fonts y elegir paletas de colores como Tokyo Night o Catppuccin."
+    },
+    {
+      q: "¿Cuál es el error de sintaxis que causa el mensaje 'export: not valid in this context' en Zsh?",
+      options: [
+        "Poner espacios alrededor del signo igual (ej: export FOO = 'bar')",
+        "Usar comillas dobles en vez de simples",
+        "Escribir export en minúsculas"
+      ],
+      correct: 0,
+      explain: "En shells POSIX y Zsh nunca debe haber espacios junto al '=' al exportar variables de entorno."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Cambia tu shell por defecto a Zsh ejecutando `chsh -s $(which zsh)`.
+2. Reinicia la terminal y comprueba que Starship muestre tu rama de Git y directorio actual con iconos limpios.

@@ -1,0 +1,55 @@
+---
+title: "03. Guía de Nerd Fonts"
+duration: "12 min"
+icon: "FolderKey"
+order: 3
+description: "Instalación y configuración de FiraCode y JetBrainsMono Nerd Fonts en VS Code y Warp."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+
+## ¿Qué son las Nerd Fonts y por qué las necesitas?
+
+Mano, las **Nerd Fonts** son fuentes tipográficas para programadores parcheadas con más de 3,600 íconos (Font Awesome, Devicons, Octicons, Material Design).
+
+Sin una Nerd Font instalada, los símbolos de Git, Docker, Python y carpetas se verán como rectángulos vacíos (`` o `[?]`).
+
+### Las Fuentes Más Usadas en la Industria
+
+1. **FiraCode Nerd Font**: Famosa por sus ligaduras de código (`=>`, `!=`, `===`).
+2. **JetBrainsMono Nerd Font**: Lectura ultra cómoda y excelente espacio entre caracteres.
+3. **Hack Nerd Font**: Estilo clásico de terminal hacker.
+
+### Instalación Rápida
+
+<CodeBlock lang="bash" filename="install-fonts.sh" code={`# En macOS (Homebrew):
+brew install --cask font-fira-code-nerd-font
+brew install --cask font-jetbrains-mono-nerd-font
+
+# En Linux (Ubuntu / Debian):
+mkdir -p ~/.local/share/fonts
+cd ~/.local/share/fonts
+curl -fLO https://github.com/ryanoasis/nerd-fonts/releases/download/v3.2.1/FiraCode.zip
+unzip FiraCode.zip && rm FiraCode.zip
+fc-cache -fv
+`} />
+
+### Configuración en tu Editor o Terminal (VS Code settings.json)
+
+<CodeBlock lang="json" filename="settings.json" code={`{
+  "terminal.integrated.fontFamily": "'FiraCode Nerd Font', 'JetBrainsMono Nerd Font', monospace",
+  "editor.fontFamily": "'FiraCode Nerd Font', monospace",
+  "editor.fontLigatures": true
+}
+`} />
+
+<Callout type="warning" title="Reinicia tu editor tras instalar fuentes">
+Después de instalar una Nerd Font, cierra por completo tu terminal o editor (VS Code, Cursor, Warp) para que el sistema operativo registre la nueva tipografía.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Descarga e instala **FiraCode Nerd Font**.
+2. Actualiza la fuente de tu terminal a `FiraCode Nerd Font`.
+3. Abre tu terminal y verifica que los íconos de Starship se muestren nítidos y vectoriales.

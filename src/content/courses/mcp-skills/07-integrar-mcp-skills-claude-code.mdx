@@ -1,0 +1,67 @@
+---
+title: "07. Integración Completa en Claude Code & Desktop"
+duration: "15 min"
+icon: "ShieldCheck"
+order: 7
+description: "Orquesta Servidores MCP y Skills dentro de tu flujo diario de trabajo combinando Docker, Dotfiles e Inteligencia Artificial."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+
+## La Sintesis Final: Servidores MCP + Skills en tu Terminal
+
+Mano, has llegado al módulo final de toda la plataforma. Ahora vas a integrar Servidores MCP (para ejecutar Docker y Git) junto con tus Skills (para guiar el desarrollo) directamente en **Claude Code** y **Claude Desktop**.
+
+### Configuración Global de MCP (`claude_desktop_config.json`)
+
+<CodeBlock lang="json" filename="claude_desktop_config.json" code={`{
+  "mcpServers": {
+    "docker": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-docker"]
+    },
+    "postgres": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://postgres:secret123@localhost:5432/app_db"
+      ]
+    },
+    "git": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-git"]
+    }
+  }
+}
+`} />
+
+### Comandos de Integración en Claude Code CLI
+
+```bash
+# Agregar un servidor MCP en Claude Code CLI
+claude mcp add postgresql -- npx -y @modelcontextprotocol/server-postgres postgresql://localhost:5432/mydb
+
+# Listar los servidores MCP activos
+claude mcp list
+```
+
+### Tu Ecosistema Senior Dev Completo
+
+1. **Zsh + Oh My Zsh**: Terminal fluida con autocompletado y plugins.
+2. **Starship + Nerd Fonts**: Prompt visual ultra rápido en Rust con íconos vectoriales.
+3. **Mise-en-place**: Control políglota de Node, Python, Go y tareas de proyecto.
+4. **Dotfiles + Neovim**: Entorno reproducible en cualquier laptop clonado con Git.
+5. **Docker + Compose**: Contenedores aislados para bases de datos localmente.
+6. **MCP + Skills**: Agentes de Inteligencia Artificial conectados a tu sistema.
+
+<Callout type="tip" title="¡FELICITACIONES NINJA DE LA TERMINAL! 🎉">
+Has completado la suite oficial de los **6 Cursos de Dev Env Pro**. Ahora posees un entorno de desarrollo de nivel senior, automatizado, seguro e impulsado por IA.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Configura tus Servidores MCP de PostgreSQL y Git en tu editor.
+2. Pídele a la IA que cree una tabla en tu base de datos Docker usando la herramienta MCP instalada.
+3. ¡Disfruta de tu nuevo entorno de desarrollo profesional!

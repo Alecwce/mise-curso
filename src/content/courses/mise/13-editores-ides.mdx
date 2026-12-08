@@ -1,0 +1,157 @@
+---
+title: "13. Editores e IDEs: Que Todo Reconozca Mise"
+duration: "14 min"
+icon: "Code"
+order: 13
+description: "Configuración paso a paso para que VS Code, JetBrains, Neovim, Zed y Helix reconozcan tus binarios y variables sin fricción."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Habla causita: El editor no encuentra Node ni Python... ¿Qué fue mano?
+
+Típica escena de terror: abres tu editor favorito (VS Code, Cursor, WebStorm, Neovim o Zed), abres la terminal integrada o el language server (LSP), y te sale un cartel rojo gigante: *"node is not recognized"* o *"Python interpreter not found"*. 
+
+Terminas renegando gratis, abriendo 20 pestañas en Google y metiendo variables a lo loco en tu `.profile`. ¡Tranquilo causita, que todo tiene solución con mise!
+
+Los editores gráficos muchas veces no heredan las variables de tu shell interactiva (como Zsh o Bash). En este módulo aprenderás cómo conectar `mise` con los editores e IDEs más populares del mercado para que tus LSPs, formateadores y linters funcionen **de frente**.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">VS Code & Cursor</Badge>
+  <Badge variant="lime">JetBrains (WebStorm, PyCharm)</Badge>
+  <Badge variant="pink">Neovim, Zed & Helix</Badge>
+</div>
+
+---
+
+### 1. VS Code & Cursor: Configuración Definitiva
+
+En VS Code o Cursor, la forma más limpia y recomendada es instalar la extensión oficial y configurar las rutas en `.vscode/settings.json`:
+
+1. Instala la extensión **mise-vscode** (`jdx.mise-vscode`).
+2. En tu archivo `.vscode/settings.json` de la raíz del proyecto:
+
+<CodeBlock lang="json" filename=".vscode/settings.json" code={`{
+  // Activa el entorno de mise automáticamente en la terminal integrada
+  "terminal.integrated.env.linux": {
+    "PATH": "\${env:HOME}/.local/share/mise/shims:\${env:PATH}"
+  },
+  "terminal.integrated.env.osx": {
+    "PATH": "\${env:HOME}/.local/share/mise/shims:\${env:PATH}"
+  },
+
+  // Language Server & Formatter
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "eslint.nodePath": ".mise/installs/node",
+  "python.defaultInterpreterPath": "\${workspaceFolder}/.venv/bin/python"
+}
+`} />
+
+<Callout type="tip" title="Bacán: Shims bajo demanda">
+Al agregar `~/.local/share/mise/shims` al PATH del editor, cualquier tarea interna de VS Code (como la extensión de ESLint, Prettier o Tailwind) encontrará los binarios de la versión fijada en tu `mise.toml` sin tener que abrir una shell interactiva.
+</Callout>
+
+---
+
+### 2. IDEs de JetBrains (WebStorm, IntelliJ, PyCharm, RustRover)
+
+Los IDEs de JetBrains necesitan que les indiques la ruta exacta de los ejecutables administrados por mise:
+
+- **Node.js**: En `Settings > Languages & Frameworks > Node.js`, selecciona la ruta:
+  `~/.local/share/mise/installs/node/<version>/bin/node` o activa el shim en `~/.local/share/mise/shims/node`.
+- **Python**: En `Project Interpreter`, añade un Virtualenv o selecciona `~/.local/share/mise/installs/python/<version>/bin/python`.
+- **Rust / Go**: Apunta el SDK a `~/.local/share/mise/installs/rust` o `installs/go`.
+
+---
+
+### 3. Neovim (LazyVim, Mason y LSPConfig)
+
+Si eres del club de terminal pura y Neovim, ¡felicitaciones! Como Neovim corre dentro de tu shell ya activada con `mise activate`, casi todo funciona automático. Pero para asegurar que Mason y `nvim-lspconfig` usen los binarios de tu `mise.toml`:
+
+<CodeBlock lang="lua" filename="~/.config/nvim/lua/config/options.lua" code={`-- Asegurar que los shims o el PATH de mise tengan prioridad
+local mise_bin = vim.fn.expand("~/.local/share/mise/shims")
+if vim.fn.isdirectory(mise_bin) == 1 then
+  vim.env.PATH = mise_bin .. ":" .. vim.env.PATH
+end
+`} />
+
+---
+
+### 4. Zed & Helix
+
+Los nuevos editores ultrarrápidos en Rust reconocen mise de forma nativa o mediante configuración sencilla:
+
+#### Zed (`~/.config/zed/settings.json`)
+Zed busca automáticamente ejecutables en el `PATH` que entrega tu shell de login. Asegúrate de tener `mise activate` en tu `.zshrc` o `.bash_profile`.
+
+#### Helix (`~/.config/helix/languages.toml`)
+Puedes especificar el binario del LSP directamente:
+
+<CodeBlock lang="toml" filename="~/.config/helix/languages.toml" code={`[language-server.typescript-language-server]
+command = "typescript-language-server"
+args = ["--stdio"]
+
+[[language]]
+name = "typescript"
+language-servers = ["typescript-language-server"]
+`} />
+
+<Callout type="warning" title="Evita duplicar gestores dentro del editor">
+No instales Node con NVM en VS Code y luego Python con Pyenv en la terminal. Si tienes una feria patronal de gestores, los editores se confunden y cargan versiones distintas en cada panel. ¡Centraliza todo en mise y duerme en paz en tu jato!
+</Callout>
+
+---
+
+### Reto Ninja de la Lección 🥷
+
+Demuestra que dominas la integración de mise con Editores e IDEs respondiendo este test rápido:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Editores & IDEs 💻"
+  questions={[
+    {
+      q: "¿Qué extensión oficial se utiliza para integrar mise con VS Code y Cursor?",
+      options: [
+        "jdx.mise-vscode",
+        "ms-vscode.mise-helper",
+        "terminal.mise-runner"
+      ],
+      correct: 0,
+      explain: "¡Al toque causa! La extensión 'jdx.mise-vscode' te conecta las herramientas y el autocompletado en VS Code y Cursor de frente."
+    },
+    {
+      q: "¿Qué ruta debes agregar al PATH de tu editor o terminal integrada para que reconozca los binarios de mise sin abrir una shell interactiva?",
+      options: [
+        "~/.local/share/mise/shims",
+        "/usr/bin/mise-tools",
+        "/etc/environment/mise"
+      ],
+      correct: 0,
+      explain: "Agregando la carpeta 'shims' al PATH de tu IDE, cualquier tarea interna de ESLint o Prettier encuentra los binarios al vuelo, bien bacán."
+    },
+    {
+      q: "¿Por qué en Neovim o scripts de LSP es una buena práctica anteponer '~/.local/share/mise/shims' a 'vim.env.PATH'?",
+      options: [
+        "Para garantizar que Mason y nvim-lspconfig prioricen siempre las versiones exactas fijadas en el mise.toml del proyecto actual",
+        "Para desactivar la necesidad de compilar código Lua",
+        "Porque Neovim no soporta variables de entorno de Linux"
+      ],
+      correct: 0,
+      explain: "Al inyectar los shims en el PATH de Neovim, tus servidores LSP usan la versión declarada en el proyecto sin cruzar binarios del sistema, mano."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Abre tu editor de código preferido (VS Code, JetBrains o Neovim).
+2. Abre la terminal integrada del editor y ejecuta:
+   ```bash
+   node -v && mise current
+   ```
+3. Verifica que la versión impresa coincida exactamente con la declarada en tu `mise.toml`.
+4. Si coincide al 100%, tu entorno de desarrollo está completamente sincronizado. ¡A chambear como los grandes!

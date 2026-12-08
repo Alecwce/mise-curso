@@ -1,0 +1,54 @@
+---
+title: "01. Por qué Docker y no instalar todo nativo"
+duration: "10 min"
+icon: "FolderKey"
+order: 1
+description: "Elimina los problemas de compatibilidad entre sistemas operativos aislando dependencias en contenedores ligeros."
+---
+
+import { Terminal } from '@/components/course/Terminal';
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+
+## Habla causa: ¿Por qué "en mi máquina sí funciona" ya no es una excusa válida?
+
+Mano, ¿cuántas veces has levantado un proyecto en tu laptop y cuando lo pasaste al servidor de staging o a la laptop de tu compañero de trabajo, explotó porque él tenía PostgreSQL 14 y tú tenías PostgreSQL 16?
+
+**Docker** resuelve este dolor creando **contenedores aislados** que empaquetan tu código junto con sus dependencias exactas del sistema operativo.
+
+<Terminal client:load initialCommand="docker run -d -p 8080:80 nginx:alpine" outputLines={["a1b2c3d4e5f6...", "Nginx web server corriendo en http://localhost:8080 🚀"]} />
+
+### Conceptos Fundamentales de Docker
+
+1. **Imagen (Image)**: Es la plantilla de solo lectura que contiene tu código, runtime, librerías y variables (ej: `node:22-alpine` o `postgres:16`).
+2. **Contenedor (Container)**: Es una instancia en ejecución de una imagen. Es super ligero y arranca en menos de 1 segundo.
+3. **Registry**: El almacén central de imágenes (como **Docker Hub** o GitHub Container Registry).
+
+### Comparativa: Máquina Virtual vs Contenedor
+
+| Característica | Máquina Virtual (VM) | Contenedor (Docker) |
+| :--- | :--- | :--- |
+| **Arquitectura** | Incluye un SO completo (Hypervisor) | Comparte el Kernel del SO anfitrión |
+| **Consumo de RAM** | Gigabytes por instancia | Megabytes por instancia |
+| **Tiempo de Inicio** | 1 a 3 minutos | < 1 segundo |
+| **Portabilidad** | Archivos .iso/.vmdk pesados | Imágenes ligeras compuestas por capas |
+
+<CodeBlock lang="bash" filename="check-docker.sh" code={`# Verificar la versión instalada de Docker
+docker --version
+
+# Listar contenedores en ejecución activa
+docker ps
+
+# Listar todas las imágenes descargadas en tu máquina
+docker images
+`} />
+
+<Callout type="warning" title="Docker no reemplaza a mise">
+`mise` administra tus versiones de desarrollo local nativas (Node, Python, Go) para programar con autocompletado en tu editor. `Docker` gestiona los servicios externos (PostgreSQL, Redis) o la empaquetación final. ¡Usar ambos juntos es el combo perfecto!
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Abre tu terminal y ejecuta `docker --version`.
+2. Prueba correr `docker run --rm hello-world` y observa cómo Docker descarga la imagen y muestra el mensaje oficial de prueba.
+3. Corre `docker ps -a` para ver los contenedores que se han ejecutado.

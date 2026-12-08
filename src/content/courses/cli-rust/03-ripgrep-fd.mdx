@@ -1,0 +1,52 @@
+---
+title: "03. ripgrep (rg) + fd: Búsqueda de Texto y Archivos a la Velocidad del Rayo"
+duration: "15 min"
+icon: "Zap"
+order: 3
+description: "Domina ripgrep y fd para encontrar cualquier función, componente o archivo al instante sin escanear node_modules ni .git."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+
+## Búsqueda de código con respeto automático a `.gitignore`
+
+**ripgrep** (`rg`) y **fd** son el dúo dinámico en Rust para encontrar contenido y archivos en cualquier proyecto. A diferencia de `grep` y `find`, ambos ignoran por defecto archivos ocultos, `.git`, `node_modules` y carpetas de build.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="lime">SIMD regex engine</Badge>
+  <Badge variant="cyan">Multi-threading automático</Badge>
+  <Badge variant="pink">Soporte PCRE2 y reemplazos</Badge>
+</div>
+
+### Comandos Ninja de `ripgrep` (`rg`)
+
+<CodeBlock lang="bash" filename="terminal" code={`# Buscar palabra exacta ignorando mayúsculas/minúsculas
+rg -i "searchmodal"
+
+# Filtrar solo dentro de archivos TypeScript/TSX
+rg -t ts -t tsx "getStaticPaths"
+
+# Buscar texto y reemplazarlo en vivo con sed / xargs
+rg -l "const API" | xargs sed -i 's/const API/export const API/g'
+
+# Ver contexto: 3 líneas antes (-B) y después (-A)
+rg -C 3 "export const COURSES" src/
+`} />
+
+### Comandos Ninja de `fd`
+
+<CodeBlock lang="bash" filename="terminal" code={`# Buscar archivos por extensión (.mdx)
+fd -e mdx
+
+# Buscar archivos modificados en los últimos 30 minutos
+fd --changed-within 30m
+
+# Ejecutar un comando sobre cada archivo encontrado
+fd -e tsx -x prettier --write {}
+`} />
+
+<Callout type="warning" title="¿Necesitas buscar dentro de archivos ignorados?">
+Usa la bandera `-u` (unrestricted) o `-uu` en `rg` y `fd` si necesitas incluir explícitamente archivos en `.gitignore` o binarios.
+</Callout>

@@ -1,0 +1,41 @@
+---
+title: "04. Aider: Pair Programming con Git y Diff Automático"
+duration: "12 min"
+icon: "FolderKey"
+order: 4
+description: "Aprende a usar Aider para pair programming en terminal con commits automáticos y mapa de repositorio."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+
+## Pair Programming con Git en tiempo real usando Aider
+
+**Aider** es una de las herramientas de código asistido por IA más populares para terminal. Se destaca por construir un **Repo Map** en memoria (usando Tree-sitter) y hacer commits atómicos de Git con mensajes descriptivos por cada cambio exitoso.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Tree-sitter Repo Map</Badge>
+  <Badge variant="lime">Auto Git Commits</Badge>
+  <Badge variant="pink">Soporte Multi-modelo</Badge>
+</div>
+
+### Instalación de Aider con `mise` / `uv`
+
+<CodeBlock lang="bash" filename="terminal" code={`# Instalar con uv (Python ultrarrápido)
+uv tool install aider-chat
+
+# Iniciar sesión vinculando archivos específicos
+aider src/lib/constants.ts src/components/SearchModal.tsx
+`} />
+
+### Comandos clave dentro de Aider
+
+- `/add <archivo>`: Añade archivos al contexto activo para edición.
+- `/drop <archivo>`: Quita archivos del contexto para ahorrar tokens.
+- `/undo`: Revierte el último commit realizado por el agente.
+- `/diff`: Muestra los cambios generados antes de confirmar.
+
+<Callout type="tip" title="Modo Architect">
+Usa `aider --model claude-3-7-sonnet --architect` para separar la fase de razonamiento de alto nivel de la fase de edición de código.
+</Callout>

@@ -1,0 +1,62 @@
+---
+title: "05. Workflows Pro: Creación de Skills y Custom Tools para Agentes"
+duration: "15 min"
+icon: "ShieldCheck"
+order: 5
+description: "Diseña tus propias herramientas y servidores MCP para dotar a tus agentes de superpoderes específicos de tu empresa."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+
+## Convierte tus scripts y APIs internas en herramientas para tus Agentes
+
+El verdadero salto de productividad ocurre cuando tus agentes de terminal tienen acceso directo a tus bases de datos, APIs internas y servidores de desarrollo mediante **Model Context Protocol (MCP)**.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="lime">TypeScript MCP SDK</Badge>
+  <Badge variant="cyan">Transporte stdio seguro</Badge>
+  <Badge variant="pink">Automatización End-to-End</Badge>
+</div>
+
+### Creación de un Servidor MCP para consultas a base de datos
+
+<CodeBlock lang="typescript" filename="src/mcp-server.ts" code={`import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+
+const server = new Server({ name: 'db-tools', version: '1.0.0' }, { capabilities: { tools: {} } });
+
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: [{
+    name: 'query_users',
+    description: 'Consulta usuarios en la base de datos de staging',
+    inputSchema: {
+      type: 'object',
+      properties: { limit: { type: 'number' } }
+    }
+  }]
+}));
+
+const transport = new StdioServerTransport();
+await server.connect(transport);
+`} />
+
+### Registro en la configuración de tus agentes
+
+Agrega el servidor a tu archivo de configuración de Claude Code o Antigravity:
+
+<CodeBlock lang="json" filename="mcp_config.json" code={`{
+  "mcpServers": {
+    "db-tools": {
+      "command": "node",
+      "args": ["dist/mcp-server.js"]
+    }
+  }
+}
+`} />
+
+<Callout type="tip" title="Conclusión del Curso">
+Ahora cuentas con una terminal moderna de nivel senior: herramientas ultrarrápidas en Rust, gestión unificada con mise, flujos visuales con Lazygit y agentes de IA autónomos que multiplican tu impacto como desarrollador.
+</Callout>

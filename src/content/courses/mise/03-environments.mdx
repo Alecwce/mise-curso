@@ -1,0 +1,104 @@
+---
+title: "03. Environments & Secretos por Proyecto"
+duration: "12 min"
+icon: "FolderKey"
+order: 3
+description: "Manejo pro de variables [env], archivos .env automáticos y modificación dinámica del PATH."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { MiseEnvHierarchyDiagram } from '@/components/diagrams/MiseEnvHierarchyDiagram';
+import { Quiz } from '@/components/course/Quiz';
+
+## Chau direnv: Variables de entorno nativas sin plugins extra
+
+Mano, ¿cuántas veces has subido credenciales de desarrollo por olvidarte de exportar una variable en la terminal? Con `mise`, cuando te metes a la carpeta del proyecto (`cd my-app`), las variables se inyectan automáticamente en tu sesión de shell.
+
+<div className="my-4">
+  <Badge variant="cyan">Carga nativa de .env • Cero dependencias adicionales</Badge>
+</div>
+
+<MiseEnvHierarchyDiagram client:load />
+
+### Ejemplo Real: Configuración de Base de Datos y API Key
+
+Imagina que tienes este archivo `.env` en la raíz de tu backend:
+
+<CodeBlock lang="bash" filename=".env" code={`DATABASE_URL="postgresql://postgres:secret123@localhost:5432/curso_db"
+JWT_SECRET="ultra-secret-key-latam-2026"
+PORT=8080
+`} />
+
+En tu `mise.toml` le dices a `mise` que lo lea automáticamente con `_.file = ".env"`:
+
+<CodeBlock lang="toml" filename="mise.toml" code={`[env]
+# Cargar automáticamente tu archivo .env local
+_.file = ".env"
+
+# Definir variables específicas de desarrollo
+NODE_ENV = "development"
+API_URL = "http://localhost:8080"
+
+# Agregar carpetas custom al PATH del proyecto
+_.path = ["./node_modules/.bin", "./bin"]
+`} />
+
+### Comandos para inspeccionar tu entorno
+
+- `mise set PORT=8080`: Agrega o actualiza una variable directamente en tu `mise.toml`.
+- `mise unset PORT`: Remueve la variable del archivo.
+- `mise env`: Muestra todas las variables exportadas por `mise` en la sesión actual.
+- `mise en`: Abre una sub-shell con todo el entorno inyectado.
+
+<Callout type="warning" title="Jamás commitees tu .env con secretos reales">
+Asegúrate de agregar `.env` a tu `.gitignore`. En `mise.toml` usa `_.file = ".env"` para que cada dev del equipo tenga su `.env` local con sus propias llaves API sin chocar con el repositorio.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Demuestra que dominas las variables de entorno en mise respondiendo este test rápido:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Environments & Secretos 🔐"
+  questions={[
+    {
+      q: "¿Qué directiva en [env] de mise.toml se utiliza para cargar automáticamente las variables de tu archivo .env local?",
+      options: [
+        "_.file = \".env\"",
+        "load_env = true",
+        "import = \".env\""
+      ],
+      correct: 0,
+      explain: "Con '_.file = \".env\"' dentro de [env], mise inyecta tus variables locales automáticamente apenas entras a la carpeta, causa."
+    },
+    {
+      q: "¿Qué comando de mise te muestra todas las variables de entorno exportadas en tu sesión actual?",
+      options: [
+        "mise print-all",
+        "mise env",
+        "mise show-vars"
+      ],
+      correct: 1,
+      explain: "'mise env' te escupe al toque todas las variables activas que mise ha inyectado en tu shell actual, bien bacán."
+    },
+    {
+      q: "¿Cómo agregas directorios personalizados (como './bin' o './node_modules/.bin') al PATH del proyecto en mise.toml?",
+      options: [
+        "Usando la directiva '_.path = [\"./bin\", \"./node_modules/.bin\"]' dentro de [env]",
+        "Escribiendo 'export PATH=./bin:$PATH' en el mise.toml",
+        "Instalando un plugin externo de asdf para el PATH"
+      ],
+      correct: 0,
+      explain: "La directiva '_.path' manipula el PATH de forma relativa y segura sin tener que meter scripts manuales que te hagan renegar gratis, mano."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. En tu proyecto crea un archivo `.env` con `DATABASE_URL="postgresql://localhost:5432/mydb"`.
+2. Añade `_.file = ".env"` dentro de la sección `[env]` de tu `mise.toml`.
+3. Haz `echo $DATABASE_URL` en tu terminal y verifica que imprima la cadena de conexión inmediatamente.

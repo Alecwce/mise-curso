@@ -1,0 +1,71 @@
+---
+title: "06. Guides: Node, Python, Bun, Go"
+duration: "15 min"
+icon: "Sparkles"
+order: 6
+description: "Plantillas probadas en producción de Dockerfile y Docker Compose para Node.js, Python (uv), Bun y Go."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+
+## Dockerfiles de Producción para Cada Lenguaje
+
+Causita, cada tecnología requiere pequeños trucos específicos para exprimir al máximo el rendimiento de Docker.
+
+### 1. Python + UV (Ultra Rápido)
+
+<CodeBlock lang="dockerfile" filename="Dockerfile.python" code={`FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS builder
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-install-project
+
+COPY . /app
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen
+
+FROM python:3.13-slim
+WORKDIR /app
+COPY --from=builder /app /app
+ENV PATH="/app/.venv/bin:$PATH"
+CMD ["python", "main.py"]
+`} />
+
+### 2. Bun (JavaScript Runtime Instantáneo)
+
+<CodeBlock lang="dockerfile" filename="Dockerfile.bun" code={`FROM oven/bun:1-alpine AS base
+WORKDIR /app
+
+COPY package.json bun.lockb ./
+RUN bun install --frozen-lockfile
+
+COPY . .
+EXPOSE 3000
+CMD ["bun", "run", "index.ts"]
+`} />
+
+### 3. Go (Binarios Estáticos Nativos)
+
+<CodeBlock lang="dockerfile" filename="Dockerfile.go" code={`FROM golang:1.23-alpine AS builder
+WORKDIR /app
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -o /app/server .
+
+# Imagen final Scratch (Pesa menos de 15 MB)
+FROM scratch
+COPY --from=builder /app/server /server
+EXPOSE 8080
+ENTRYPOINT ["/server"]
+`} />
+
+<Callout type="tip" title="Scratch para binarios Go y Rust">
+Las imágenes compiladas desde `scratch` no contienen sistema operativo ni shell; solo contienen tu ejecutables. ¡Son ultra seguras porque no hay vulnerabilidades de bash ni paquetes del SO!
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Elige la tecnología principal de tu proyecto (Node, Python, Bun o Go).
+2. Adapta la plantilla correspondiente a tu repositorio.
+3. Compila y verifica el tamaño final de la imagen con `docker images`.

@@ -1,0 +1,117 @@
+---
+title: "11. Mantenimiento y seguridad"
+duration: "10 min"
+icon: "FolderKey"
+order: 11
+description: "Optimización de espacio, control de procesos en segundo plano en Android y buenas prácticas de seguridad."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Habla causa: Tu jato móvil siempre limpio y seguro
+
+Causa, un entorno móvil sin mantenimiento periódico puede llenarse de caché y procesos zombi que agotan la batería de tu celular. En este módulo final aprenderás las rutinas de limpieza, optimización de consumo de energía y buenas prácticas de seguridad para mantener tu estación de trabajo volando.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Limpieza de Caché y Paquetes</Badge>
+  <Badge variant="lime">Phantom Process Killer Fix</Badge>
+  <Badge variant="pink">Wakelock & Batería</Badge>
+</div>
+
+### 1. Script Maestro de Limpieza (`limpiar-celu`)
+
+Ejecuta este comando una vez por semana para liberar gigas de almacenamiento:
+
+<CodeBlock lang="bash" filename="~/.local/bin/limpiar-celu" code={`cat > ~/.local/bin/limpiar-celu << 'EOF'
+#!/bin/bash
+echo "🧹 Iniciando rutina de limpieza profunda..."
+
+# 1. Limpiar caché de apt
+sudo apt autoremove -y && sudo apt clean
+
+# 2. Purgar paquetes no usados de pnpm
+pnpm store prune
+
+# 3. Borrar versiones desactualizadas en mise
+mise prune -y
+
+# 4. Limpiar temporales
+rm -rf /tmp/* ~/.cache/*
+
+echo "✅ Limpieza finalizada. ¡Memoria liberada al toque!"
+EOF
+chmod +x ~/.local/bin/limpiar-celu
+`} />
+
+### 2. Gestión de Batería y Phantom Process Killer en Android 12+
+
+En Android 12 y versiones superiores, el sistema incluye un mecanismo llamado **Phantom Process Killer** que mata procesos en segundo plano si superan los 32 procesos hijos (muy común al compilar con Vite o correr linters).
+
+Para evitar que Android cierre Termux de la nada:
+
+1. Desactiva la **Optimización de Batería** para Termux (*Ajustes > Aplicaciones > Termux > Batería > Sin Restricciones*).
+2. Usa el comando **Acquire Wakelock** desde la barra de notificaciones de Termux mientras compilas o corres servidores locales.
+3. Si tienes acceso a depuración ADB inalámbrica, puedes desactivar el Phantom Process Killer ejecutando:
+```bash
+adb shell "/system/bin/device_config put activity_manager max_phantom_processes 2147483647"
+```
+
+### 3. Seguridad Crítica en Dispositivos Móviles
+
+- **Nunca hagas `curl | bash` a ciegas**: Revisa siempre el contenido del script antes de ejecutarlo (`curl -sSL url | less`).
+- **Protege tu llave SSH**: No compartas tu archivo `~/.ssh/id_ed25519` en respaldos públicos ni en la nube sin cifrar.
+- **Bloqueo biométrico**: Activa el bloqueo por huella digital para la app de Termux o tu carpeta segura.
+
+<Callout type="tip" title="¡Felicitaciones Ninja Móvil! 🎉">
+Has completado los 11 módulos de la guía. Ahora tienes una estación de desarrollo senior, políglota y asistida por IA en tu bolsillo. Si esta guía te sirvió, considera apoyar el proyecto con una donación voluntaria por Yape (S/1) para seguir creando guías libres en español.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Pon a prueba los conceptos finales de optimización, estabilidad y seguridad:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Mantenimiento Móvil 🛡️"
+  questions={[
+    {
+      q: "¿Qué acción en los ajustes de Android evita que el sistema cierre Termux al pasar a otra app?",
+      options: [
+        "Configurar la batería de Termux en 'Sin Restricciones' (desactivar optimización de batería)",
+        "Bajar el brillo de pantalla al mínimo",
+        "Desinstalar la aplicación de cámara"
+      ],
+      correct: 0,
+      explain: "Desactivar la optimización de batería permite que Termux continúe ejecutando compilaciones y servidores en segundo plano."
+    },
+    {
+      q: "¿Qué problema causa el 'Phantom Process Killer' en Android 12+ al desarrollar proyectos con Vite o Astro?",
+      options: [
+        "Mata la sesión de Termux si la cantidad de subprocesos hijos supera el límite predeterminado de 32",
+        "Borra el archivo package.json",
+        "Desconfigura la zona horaria del dispositivo"
+      ],
+      correct: 0,
+      explain: "Android 12+ monitorea procesos zombi/hijos y termina la aplicación si genera demasiados forks en segundo plano."
+    },
+    {
+      q: "¿Por qué la regla de seguridad número 1 en terminal es NUNCA ejecutar 'curl <url> | bash' a ciegas?",
+      options: [
+        "Porque ejecuta código remoto con tus privilegios sin darte oportunidad de auditar comandos maliciosos",
+        "Porque consume el doble de batería",
+        "Porque solo funciona con archivos en formato MP3"
+      ],
+      correct: 0,
+      explain: "Descargar y ejecutar directamente por tubería permite que scripts maliciosos alteren tus llaves SSH o datos privados sin previo aviso."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Final 🥷
+
+1. Ejecuta `limpiar-celu` y revisa cuánto espacio recuperaste.
+2. Realiza un respaldo de tu configuración con `backup-sd`.
+3. ¡Estás listo para chambear desde cualquier lugar!

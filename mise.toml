@@ -1,0 +1,12 @@
+[tools]
+node = "24.19.0"
+pnpm = "10.34.5"
+
+[tasks.dev]
+run = "pnpm run dev"
+
+[tasks.build]
+run = "pnpm run build"
+
+[tasks.check]
+run = "pnpm run lint && pnpm run check && pnpm run test && pnpm run build"

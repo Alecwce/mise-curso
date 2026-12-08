@@ -1,0 +1,120 @@
+---
+title: "05. Mise: Gestor políglota (adiós nvm/pyenv)"
+duration: "10 min"
+icon: "Zap"
+order: 5
+description: "Maneja versiones de Node, Python, Go y variables de entorno en Termux con un solo binario en Rust."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Habla causa: Despídete de la feria patronal de gestores
+
+Mano, en un celular con recursos ajustados, tener `nvm` para Node, `pyenv` para Python y `rbenv` para Ruby es un suicidio de memoria. Cada uno mete scripts lentazos de bash al iniciar tu shell, haciendo que abrir una terminal demore segundos.
+
+Con **mise** (*mise-en-place*), tienes un único binario ultra optimizado en Rust que reemplaza a todos ellos con inyección directa en el `PATH` al hacer `cd`.
+
+*(Recuerda que en nuestra plataforma tenemos una **Guía Mise Completa** donde profundizamos en todas sus opciones avanzadas).*
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Un solo binario en Rust</Badge>
+  <Badge variant="lime">Soporte Node, Python, Go, Bun</Badge>
+  <Badge variant="pink">Inyección instantánea en PATH</Badge>
+</div>
+
+### Instalación de Mise en Ubuntu / Termux
+
+```bash
+# 1. Descargar e instalar el binario oficial de mise
+curl https://mise.run | sh
+
+# 2. Agregar a tu PATH y activar en Zsh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+echo 'eval "$($HOME/.local/bin/mise activate zsh)"' >> ~/.zshrc
+
+# 3. Recargar configuración
+source ~/.zshrc
+```
+
+### Comandos Clave que Debes Dominar
+
+<CodeBlock lang="bash" filename="terminal" code={`# Instalar y fijar Node.js 22 LTS y Python 3.12 globalmente
+mise use -g node@22
+mise use -g python@3.12
+
+# Listar todas las herramientas instaladas
+mise ls
+
+# Ver qué versiones están activas en el directorio actual
+mise current
+
+# Limpiar versiones viejas o no usadas para liberar espacio en el celu
+mise prune -y
+`} />
+
+### El archivo `mise.toml` en tus Proyectos
+
+Cuando estés trabajando en un proyecto, crea un `mise.toml` en su carpeta raíz. Cualquier compañero de equipo (o tú mismo en tu laptop) tendrá exactamente el mismo runtime:
+
+<CodeBlock lang="toml" filename="mise.toml" code={`[tools]
+node = "22"
+pnpm = "latest"
+python = "3.12"
+
+[env]
+NODE_ENV = "development"
+PORT = "3000"
+`} />
+
+<Callout type="tip" title="Ahorro de espacio en Android">
+Ejecuta periódicamente `mise prune -y` para borrar binarios descargados antiguos y mantener libre el almacenamiento de tu teléfono.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Pon a prueba lo aprendido sobre mise en entornos móviles:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Mise Políglota ⚡"
+  questions={[
+    {
+      q: "¿Qué ventaja tiene 'mise' frente a tener nvm, pyenv y rbenv instalados a la vez?",
+      options: [
+        "Unifica todos los runtimes en un solo binario en Rust sin meter shims lentos al inicio",
+        "Permite jugar en la terminal",
+        "Borra el sistema operativo"
+      ],
+      correct: 0,
+      explain: "mise está escrito en Rust y reemplaza múltiples gestores pesados con inyección instantánea en el PATH."
+    },
+    {
+      q: "¿Qué comando de mise permite limpiar versiones antiguas descargadas para ahorrar espacio en el celular?",
+      options: [
+        "mise prune -y",
+        "mise delete --hard",
+        "mise clean-all-disk"
+      ],
+      correct: 0,
+      explain: "mise prune -y elimina binarios y versiones no utilizadas para mantener tu almacenamiento móvil ligero."
+    },
+    {
+      q: "¿Qué directiva de configuración de shell es indispensable para que mise cambie de versión al hacer 'cd'?",
+      options: [
+        "eval \"$(mise activate zsh)\"",
+        "alias mise='node'",
+        "source mise.config"
+      ],
+      correct: 0,
+      explain: "El hook 'mise activate' inyecta las variables de entorno y binarios correspondientes en tiempo real al navegar entre carpetas."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Instala `mise` y actívalo en tu archivo `~/.zshrc`.
+2. Ejecuta `mise use -g node@22` y comprueba con `node -v` que ya responde de inmediato.

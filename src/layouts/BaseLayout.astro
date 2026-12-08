@@ -1,0 +1,134 @@
+---
+import '@/styles/global.css';
+import { SITE_METADATA } from '@/lib/constants';
+import { SearchModal } from '@/components/SearchModal';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  image?: string;
+  type?: 'website' | 'article';
+}
+
+const {
+  title = SITE_METADATA.title,
+  description = SITE_METADATA.description,
+  keywords = 'guía mise, mise en español, guía zsh, guía starship, dotfiles, docker dev, mcp, dev env pro, terminal linux',
+  image = '/og-image.svg',
+  type = 'website',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, SITE_METADATA.siteUrl);
+const imageURL = new URL(image, SITE_METADATA.siteUrl);
+---
+
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Primary SEO Meta Tags -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <meta name="author" content={SITE_METADATA.author} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageURL} />
+    <meta property="og:site_name" content="Dev Env Pro" />
+    <meta property="og:locale" content="es_PE" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalURL} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageURL} />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Cloudflare Web Analytics -->
+    <script is:inline defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c2fc79fe80154513832c62ce7046d6b4"}'></script>
+  </head>
+  <body class="min-h-screen bg-[#0A0A0B] font-sans text-[#EDEDEF] antialiased selection:bg-[#22D3EE]/30 selection:text-[#22D3EE]">
+    <!-- Accessibility Skip Link -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-[#22D3EE] focus:px-4 focus:py-2 focus:text-black focus:font-mono focus:font-bold"
+    >
+      Saltar al contenido principal
+    </a>
+
+    <!-- Top Global Header Navbar -->
+    <header class="sticky top-0 z-40 w-full border-b border-[#232326] bg-[#0A0A0B]/80 backdrop-blur-md">
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+        <a href="/" class="flex items-center space-x-2 transition-opacity hover:opacity-80">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#22D3EE]/10 border border-[#22D3EE]/30 text-[#22D3EE] font-mono font-bold text-sm">
+            M
+          </span>
+          <span class="font-mono text-sm font-bold tracking-tight text-white">
+            Dev Env <span class="text-[#22D3EE]">Pro</span>
+          </span>
+        </a>
+
+        <nav class="flex items-center space-x-4 sm:space-x-6 text-xs font-mono">
+          <SearchModal client:load />
+          <a href="/#guias" class="text-[#9CA3AF] hover:text-[#EDEDEF] transition-colors hidden md:inline">
+            Guías
+          </a>
+          <a href="/#apoyar" class="text-[#9CA3AF] hover:text-[#EDEDEF] transition-colors hidden sm:inline">
+            Apoyar
+          </a>
+          <a
+            href="/guias/mise/01-bienvenida"
+            class="rounded-lg bg-[#22D3EE] px-3.5 py-2 font-bold text-black hover:bg-[#06b6d4] transition-all hover:scale-105"
+          >
+            Explorar Guías 🚀
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main id="main-content" class="min-h-[calc(100vh-8rem)]">
+      <slot />
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#232326] bg-[#15151A] py-8 text-center text-xs font-mono text-[#9CA3AF]">
+      <div class="mx-auto max-w-7xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          © 2026 Dev Env Pro • Alexander L.** • Guías libres de terminal
+        </div>
+        <div class="flex items-center space-x-4">
+          <a href="/privacidad" class="hover:text-[#22D3EE]">
+            Privacidad
+          </a>
+          <a href="/terminos" class="hover:text-[#22D3EE]">
+            Términos
+          </a>
+          <a href="https://github.com/Alecwce" target="_blank" rel="noopener noreferrer" class="hover:text-[#22D3EE]">
+            GitHub
+          </a>
+          <a href="https://mise.jdx.dev" target="_blank" rel="noopener noreferrer" class="hover:text-[#22D3EE]">
+            Mise Docs
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+---
+title: "01. Qué son los dotfiles y por qué importan"
+duration: "10 min"
+icon: "Wrench"
+order: 1
+description: "Versiona tus archivos de configuración (.zshrc, .config/nvim) para clonar tu entorno en cualquier máquina en 1 minuto."
+---
+
+import { Terminal } from '@/components/course/Terminal';
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+
+## Habla causa: ¿Por qué configurar tu máquina de cero da cringe?
+
+Mano, ¿cuántas veces has cambiado de laptop o reinstalado tu sistema operativo y has perdido días volviendo a configurar tus alias de terminal, temas de Zsh, plugins de Neovim y atajos de teclado?
+
+Los **dotfiles** son los archivos ocultos de configuración (como `.zshrc`, `.gitconfig` o `.config/nvim`) que definen cómo trabaja tu máquina.
+
+### El Estilo Mathias Bynens: El Padrino de los Dotfiles
+
+El repositorio `mathiasbynens/dotfiles` en GitHub es la referencia global para la automatización de entornos. La regla de oro de un dev senior es:
+
+> **"Si tuviste que configurar algo dos veces en tu terminal, debe estar guardado en tu repositorio de dotfiles."**
+
+<Terminal client:load initialCommand="git clone https://github.com/tu-usuario/dotfiles.git ~/.dotfiles" outputLines={["Cloning into '/home/user/.dotfiles'...", "Unpacking objects: 100% ✓", "Setup listo en 10 segundos 🚀"]} />
+
+### Beneficios Principales
+
+1. **Reproducibilidad Total**: Nueva laptop lista en 1 comando con `mise` + `stow`.
+2. **Historial de Cambios**: Si rompes algo en tu `.zshrc`, haces `git diff` o `git checkout` y listo.
+3. **Portabilidad**: Sincroniza el mismo entorno en Linux, macOS y WSL sin esfuerzo.
+
+<CodeBlock lang="bash" filename="check-dotfiles.sh" code={`# Listar los archivos ocultos más importantes en tu HOME
+ls -la ~ | grep "^\\."
+
+# Archivos clave que debes versionar:
+# ~/.zshrc
+# ~/.gitconfig
+# ~/.config/mise/config.toml
+# ~/.config/starship.toml
+# ~/.config/nvim/
+`} />
+
+<Callout type="warning" title="¡CUIDADO! Nunca commitees llaves privadas o Tokens">
+Jamás incluyas archivos como `~/.ssh/id_rsa`, llaves de API (`.env`) o tokens de AWS en tu repositorio de dotfiles público. Usa `mise.toml` con `_.file = ".env"` local o herramientas como `git-secret` o `sops`.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Abre tu terminal y ejecuta `ls -la ~ | grep "^\\."` para ver qué archivos ocultos tienes.
+2. Identifica cuáles de esos archivos contienen tus alias y herramientas principales.
+3. Piensa en el nombre de usuario de tu repositorio en GitHub para crear tu futuro `~/dotfiles`.

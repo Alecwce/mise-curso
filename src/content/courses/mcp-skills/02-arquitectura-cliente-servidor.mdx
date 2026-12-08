@@ -1,0 +1,53 @@
+---
+title: "02. Arquitectura Cliente-Servidor de MCP"
+duration: "10 min"
+icon: "FolderKey"
+order: 2
+description: "Comprende el flujo JSON-RPC 2.0 entre la aplicación Host (Claude Desktop/Code), el Cliente y los Servidores MCP en stdio/SSE."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Terminal } from '@/components/course/Terminal';
+import { McpArchitectureDiagram } from '@/components/diagrams/McpArchitectureDiagram';
+
+## La Arquitectura Interna de MCP
+
+Causita, para dominar MCP debes entender cómo fluyen los mensajes entre el modelo de Inteligencia Artificial y tu máquina local.
+
+<McpArchitectureDiagram client:load />
+
+### Componentes de la Arquitectura
+
+1. **Host Application**: La interfaz donde interactúas con la IA (ej: Claude Desktop, Claude Code CLI, Cursor IDE).
+2. **MCP Client**: El módulo interno en el Host que mantiene la conexión 1 a 1 con cada servidor MCP.
+3. **MCP Server**: Tu ejecutable local en Node.js, Python o Go que expone herramientas y datos seguros.
+
+### Mecanismos de Transporte (Transports)
+
+- **`stdio` (Standard I/O)**: El servidor corre como un proceso hijo local. El cliente envía mensajes JSON-RPC a través de `stdin` y recibe respuestas en `stdout`. Es el método más seguro y rápido para herramientas locales.
+- **`SSE` (Server-Sent Events)**: Conexión vía HTTP para servidores MCP remotos o desplegados en la nube.
+
+<CodeBlock lang="json" filename="claude_desktop_config.json" code={`{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/home/user/Documentos"
+      ]
+    }
+  }
+}
+`} />
+
+<Callout type="warning" title="Logs limpios en stdio">
+En los servidores MCP basados en `stdio`, NUNCA uses `console.log()` para imprimir texto común, ya que corromperá el flujo JSON-RPC. Usa `console.error()` para enviar mensajes de depuración.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Abre tu archivo de configuración de Claude Desktop o Claude Code.
+2. Añade el servidor oficial `@modelcontextprotocol/server-filesystem`.
+3. Reinicia el cliente y comprueba que la IA pueda leer archivos de tu carpeta autorizada.

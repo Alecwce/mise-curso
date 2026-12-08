@@ -1,0 +1,42 @@
+---
+title: "01. Por qué Zsh > Bash"
+duration: "10 min"
+icon: "Terminal"
+order: 1
+description: "Historia, características superiores, auto-completado inteligente y benchmarks de velocidad."
+---
+
+import { Terminal } from '@/components/course/Terminal';
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+
+## Habla causa: ¿Por qué Bash ya quedó en el pasado?
+
+Mano, si sigues usando **Bash** básico en 2026, estás trabajando el doble sin darte cuenta. Bash fue creado en 1989 y cumple para scripts del sistema, pero para tu trabajo diario en la terminal se queda corto.
+
+**Zsh (Z Shell)** es una versión superpotenciada que incluye:
+1. **Autocompletado con Tab interactivo**: Navega por carpetas y banderas de comandos con las flechas del teclado.
+2. **Corrección Ortográfica de Comandos**: Si escribes `git ststus`, Zsh te sugiere automáticamente `git status`.
+3. **Compartición de Historial en Tiempo Real**: Comandos ejecutados en una pestaña aparecen al instante en las demás.
+
+<Terminal client:load initialCommand="zsh --version" outputLines={["zsh 5.9 (x86_64-ubuntu-linux-gnu)", "shell por defecto activa ✓"]} />
+
+### Comparación de Rendimiento y Funcionalidades
+
+<CodeBlock lang="bash" filename="check-shell.sh" code={`# Verificar la shell que estás corriendo actualmente
+echo $SHELL
+# /bin/zsh
+
+# Imprimir la versión exacta de Zsh
+echo $ZSH_VERSION
+`} />
+
+<Callout type="warning" title="Diferencias de sintaxis entre Bash y Zsh">
+En Zsh, los arrays empiezan en índice 1 (`array[1]`), mientras que en Bash empiezan en `0`. Si tienes scripts antiguos de bash, asegúrate de mantener `#!/usr/bin/env bash` en el shebang inicial del archivo.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Abre tu terminal y ejecuta `echo $SHELL`.
+2. Prueba escribir `cd /u/s/l` y presiona `Tab` para ver cómo Zsh expande automáticamente a `/usr/share/locale`.
+3. Ejecuta `zsh --version` para confirmar qué versión tienes instalada.

@@ -1,0 +1,96 @@
+---
+title: "01. Bienvenida: Android como estación de trabajo"
+duration: "8 min"
+icon: "Terminal"
+order: 1
+description: "De celular a oficina portátil: cómo convertir Android en una estación de trabajo senior en 2026."
+---
+
+import { Terminal } from '@/components/course/Terminal';
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+import { Quiz } from '@/components/course/Quiz';
+
+## Habla causa: ¿Por qué chambear desde el celular en 2026?
+
+Seamos honestos, mano. Cargar una laptop gamer de 3 kilos que parece feria patronal con su transformador gigante ya no tiene sentido si solo vas a revisar un pull request, levantar un servidor de pruebas o compilar un fix urgente mientras estás en la combi o en el metropolitano.
+
+Hoy en día, un smartphone Android de gama media con 6GB u 8GB de RAM tiene más potencia bruta que los servidores donde corrían startups hace unos años. Con **Termux**, conviertes tu celular en un entorno Linux POSIX nativo completo sin necesidad de root.
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Android 8.0+ (Recomendado Android 12+)</Badge>
+  <Badge variant="lime">Mínimo 4GB RAM (Ideal 6GB+)</Badge>
+  <Badge variant="pink">8GB Espacio Libre</Badge>
+</div>
+
+### Comparativa: Laptop $2,000 vs Celular + Termux
+
+| Aspecto | Laptop Tradicional ($2,000) | Smartphone + Termux (En el bolsillo) |
+| :--- | :--- | :--- |
+| **Portabilidad** | Pesada, mochila especial, cargador | 180 gramos, en tu bolsillo |
+| **Conectividad** | Dependes de Wi-Fi o anclaje de datos | 4G/5G nativo siempre activo |
+| **Batería** | 3 a 5 horas de uso intenso | 8 a 12 horas de terminal continua |
+| **Flujo Dev** | Terminal estándar Linux/macOS | Zsh + Ubuntu Proot + Node + IA |
+| **Costo** | S/ 6,000 - S/ 10,000 | S/ 0 (Usa tu teléfono actual) |
+
+<Terminal client:load initialCommand="pkg update && pkg install zsh git proot-distro" />
+
+### Casos Reales de Freelancers y Devs Peruanos
+
+Muchos patas de la comunidad en Lima, Arequipa y Trujillo ya no sacan la laptop cuando están fuera del jato. Conectar un teclado Bluetooth plegable de 20 dólares al celular te da una estación de desarrollo ultra productiva para:
+
+1. **Hotfixes de emergencia**: Corregir un bug en producción con `git` y `neovim` al toque.
+2. **Revisión de PRs**: Probar ramas locales y correr pipelines de tests con `pnpm test`.
+3. **Pair Programming con IA**: Automatizar refactors en terminal usando `antigravity-cli`.
+
+<Callout type="tip" title="Mentalidad Ninja">
+No se trata de reemplazar tu setup principal de escritorio con 3 pantallas, sino de tener **cero fricción** para programar desde donde estés, ya sea en la sala, en la combi o en un café.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Pon a prueba los conceptos iniciales de tu estación de trabajo móvil:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Estación Android 📱"
+  questions={[
+    {
+      q: "¿Por qué Termux NO requiere rootear el celular para darte un entorno Linux POSIX?",
+      options: [
+        "Porque corre en espacio de usuario nativo con su propia estructura de archivos",
+        "Porque usa un emulador de Windows 98",
+        "Porque solo funciona si estás conectado a una laptop por cable"
+      ],
+      correct: 0,
+      explain: "Termux aprovecha el kernel Linux nativo de Android en espacio de usuario sin modificar el sistema ni arriesgar la garantía."
+    },
+    {
+      q: "¿Qué ventaja clave ofrece Termux frente a una laptop cuando estás en la calle o de viaje?",
+      options: [
+        "Tiene 4G/5G nativo, 180g de peso y 8-12h de batería continua",
+        "Tiene 4 tarjetas gráficas dedicadas",
+        "Es imposible que se quede sin batería nunca"
+      ],
+      correct: 0,
+      explain: "Tu smartphone te da conectividad móvil permanente, peso pluma y batería para todo el día sin buscar enchufes."
+    },
+    {
+      q: "¿Para qué se suele complementar Termux con un teclado Bluetooth y herramientas como Git o Neovim?",
+      options: [
+        "Para jugar videojuegos pesados de consola",
+        "Para aplicar hotfixes en producción y revisar PRs con cero fricción desde cualquier lugar",
+        "Para formatear discos duros externos NTFS"
+      ],
+      correct: 1,
+      explain: "Con un teclado portátil puedes editar código, correr tests con pnpm y subir hotfixes a producción al toque."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico 🥷
+
+1. Verifica que tu teléfono tenga al menos **8GB libres** en almacenamiento interno.
+2. Descarga e instala **F-Droid** desde su web oficial (`f-droid.org`) para preparar la instalación de Termux.
+3. En la siguiente lección instalaremos la versión correcta de Termux y configuraremos repositorios sin renegar gratis.

@@ -1,0 +1,577 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import {
+  MISE_MODULES,
+  ZSH_MODULES,
+  STARSHIP_MODULES,
+  DOTFILES_MODULES,
+  DOCKER_MODULES,
+  MCP_MODULES,
+  GIT_MODULES,
+  CLI_RUST_MODULES,
+  AGENT_MODULES,
+  TERMUX_MODULES,
+  COURSES,
+  type CourseModuleItem,
+} from '@/lib/constants';
+import {
+  BookOpen,
+  CheckCircle,
+  ChevronLeft,
+  ChevronRight,
+  ListTree,
+} from 'lucide-react';
+
+export interface Props {
+  title: string;
+  currentSlug: string;
+  headings?: { depth: number; slug: string; text: string }[];
+  learnings?: string[];
+}
+
+const { title, currentSlug, headings = [], learnings = [] } = Astro.props;
+
+const parts = currentSlug.split('/');
+const courseSlug = parts[0] || 'mise';
+const cleanModuleSlug = parts[1] || '01-bienvenida';
+
+let modulesList: CourseModuleItem[] = MISE_MODULES;
+let courseDisplayName = 'Guía Mise - Adiós nvm/pyenv';
+
+if (courseSlug === 'zsh-ohmyzsh') {
+  modulesList = ZSH_MODULES;
+  courseDisplayName = 'Guía Zsh + Oh My Zsh!';
+} else if (courseSlug === 'starship-nerdfonts') {
+  modulesList = STARSHIP_MODULES;
+  courseDisplayName = 'Guía Starship + Nerd Fonts';
+} else if (courseSlug === 'dotfiles-nvim') {
+  modulesList = DOTFILES_MODULES;
+  courseDisplayName = 'Guía Dotfiles + Neovim';
+} else if (courseSlug === 'docker-dev') {
+  modulesList = DOCKER_MODULES;
+  courseDisplayName = 'Guía Docker para Devs';
+} else if (courseSlug === 'mcp-skills') {
+  modulesList = MCP_MODULES;
+  courseDisplayName = 'Guía MCPs + Skills';
+} else if (courseSlug === 'git-lazygit') {
+  modulesList = GIT_MODULES;
+  courseDisplayName = 'Guía Git Pro + Lazygit';
+} else if (courseSlug === 'cli-rust') {
+  modulesList = CLI_RUST_MODULES;
+  courseDisplayName = 'Guía CLI Moderna Rust';
+} else if (courseSlug === 'agentes-terminal') {
+  modulesList = AGENT_MODULES;
+  courseDisplayName = 'Guía Agentes IA en Terminal';
+} else if (courseSlug === 'termux') {
+  modulesList = TERMUX_MODULES;
+  courseDisplayName = 'Guía Termux - Estación Móvil';
+}
+
+const courseObj = COURSES.find((c) => c.slug === courseSlug);
+const currentIndex = modulesList.findIndex((m) => m.slug === cleanModuleSlug);
+const currentModule = modulesList[currentIndex] || modulesList[0];
+const prevModule = currentIndex > 0 ? modulesList[currentIndex - 1] : null;
+const nextModule = currentIndex < modulesList.length - 1 ? modulesList[currentIndex + 1] : null;
+const initialProgress = Math.round(((currentIndex + 1) / modulesList.length) * 100);
+
+const tocHeadings = (headings || []).filter(
+  (h) => h.depth === 2 || h.depth === 3,
+);
+
+const defaultLearnings = learnings.length > 0 ? learnings : [
+  currentModule.description,
+  `Comandos y configuraciones clave para ${currentModule.title}`,
+  'Ejercicios prácticos listos para probar en tu terminal local',
+];
+
+const seoTitle = `${title} - ${courseDisplayName} | Dev Env Pro`;
+const seoDescription = courseObj?.seoDesc || currentModule.description;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description: currentModule.description,
+  author: { '@type': 'Person', name: 'Alexander L.**' },
+  keywords: `guía ${courseSlug}, ${title}, dev env pro, terminal`,
+  inLanguage: 'es-PE',
+  isAccessibleForFree: true,
+  mainEntityOfPage: `https://mise-curso.pages.dev/guias/${currentSlug}`,
+};
+---
+
+<BaseLayout title={seoTitle} description={seoDescription} type="article">
+  {/* JSON-LD TechArticle Structured Data */}
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  {/* Top Reading Scroll Progress Bar */}
+  <div
+    id="scroll-progress-container"
+    class="fixed top-16 left-0 right-0 h-[3px] bg-[#232326]/40 z-30 pointer-events-none"
+  >
+    <div
+      id="scroll-progress-bar"
+      class="h-full w-0 bg-gradient-to-r from-[#22D3EE] via-[#A3E635] to-[#F472B6] transition-[width] duration-75 ease-out shadow-[0_0_8px_rgba(34,211,238,0.5)]"
+    ></div>
+  </div>
+
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 py-8 pb-28 lg:pb-12">
+    {/* Progress Bar Header */}
+    <div class="mb-8 rounded-xl border border-[#232326] bg-[#15151A] p-4 sm:p-5 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between text-xs font-mono text-[#9CA3AF] gap-2 mb-2.5">
+        <span class="flex items-center gap-1.5">
+          Guía: <strong class="text-white font-bold">{courseDisplayName}</strong>
+        </span>
+        <span id="progress-percentage-label" class="text-[#22D3EE] font-bold">
+          {initialProgress}% Completado
+        </span>
+      </div>
+      <div class="h-2 w-full overflow-hidden rounded-full bg-[#0A0A0B]">
+        <div
+          id="progress-bar-fill"
+          class="h-full bg-gradient-to-r from-[#22D3EE] via-[#A3E635] to-[#F472B6] transition-all duration-500 rounded-full"
+          style={`width: ${initialProgress}%`}
+        ></div>
+      </div>
+    </div>
+
+    {/* 3-Column Responsive Grid */}
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-4 xl:grid-cols-12 items-start">
+      
+      {/* Left Column: Sidebar Modules Navigation */}
+      <aside class="lg:col-span-1 xl:col-span-3">
+        <div class="sticky top-24 rounded-xl border border-[#232326] bg-[#15151A] p-4 sm:p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-4 border-b border-[#232326] pb-3">
+            <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-[#9CA3AF]">
+              Módulos ({modulesList.length})
+            </h3>
+            <span
+              id="sidebar-progress-badge"
+              class="text-[10px] font-mono text-[#A3E635] bg-[#A3E635]/10 border border-[#A3E635]/30 rounded-md px-2 py-0.5"
+            >
+              Progreso
+            </span>
+          </div>
+
+          <nav class="space-y-1.5 max-h-[calc(100vh-14rem)] overflow-y-auto pr-1">
+            {modulesList.map((mod) => {
+              const isActive = mod.slug === cleanModuleSlug;
+              return (
+                <a
+                  href={`/guias/${courseSlug}/${mod.slug}`}
+                  data-module-slug={`${courseSlug}/${mod.slug}`}
+                  class={`module-nav-item group flex items-start justify-between rounded-lg p-2.5 text-xs font-mono transition-all ${
+                    isActive
+                      ? 'bg-[#22D3EE]/15 border border-[#22D3EE]/50 text-[#22D3EE] font-bold shadow-[0_0_15px_rgba(34,211,238,0.12)]'
+                      : 'text-[#9CA3AF] hover:bg-[#0A0A0B] hover:text-[#EDEDEF] border border-transparent'
+                  }`}
+                >
+                  <div class="flex items-start space-x-2 mr-2 flex-1 min-w-0">
+                    <span
+                      class="module-check-status hidden text-[#A3E635] font-bold text-xs shrink-0 mt-0.5"
+                      data-check-slug={`${courseSlug}/${mod.slug}`}
+                    >
+                      ✓
+                    </span>
+                    <span class="line-clamp-2 leading-snug break-words flex-1">
+                      {mod.title}
+                    </span>
+                  </div>
+                  <span class="text-[10px] opacity-75 shrink-0 ml-1 mt-0.5 rounded border border-[#232326] bg-[#0A0A0B]/60 px-1.5 py-0.5">
+                    {mod.duration}
+                  </span>
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+      </aside>
+
+      {/* Center Column: Main Lesson Article */}
+      <article class="lg:col-span-3 xl:col-span-6 rounded-xl border border-[#232326] bg-[#15151A] p-5 sm:p-8 md:p-10 shadow-xl overflow-hidden min-w-0">
+        {/* Breadcrumbs */}
+        <nav class="mb-6 flex flex-wrap items-center gap-1.5 font-mono text-xs text-[#9CA3AF]" aria-label="Breadcrumb">
+          <a href="/#guias" class="hover:text-[#22D3EE] transition-colors">Guías</a>
+          <ChevronRight className="h-3 w-3 opacity-50 shrink-0" />
+          <a href={`/guias/${courseSlug}`} class="hover:text-[#22D3EE] transition-colors">{courseDisplayName}</a>
+          <ChevronRight className="h-3 w-3 opacity-50 shrink-0" />
+          <span class="text-[#EDEDEF] font-bold truncate max-w-[200px] sm:max-w-none">{title}</span>
+        </nav>
+
+        {/* TL;DR Summary Box ("En este módulo") */}
+        <div class="mb-8 rounded-xl border border-[#22D3EE]/30 bg-[#22D3EE]/10 p-5 font-mono shadow-sm">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-[#22D3EE] flex items-center gap-2 mb-3">
+            <BookOpen className="h-4 w-4" /> En este módulo aprenderás:
+          </h4>
+          <ul class="space-y-1.5 text-xs text-[#EDEDEF]">
+            {defaultLearnings.map((item) => (
+              <li class="flex items-start">
+                <CheckCircle className="h-3.5 w-3.5 text-[#A3E635] mr-2 shrink-0 mt-0.5" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Article Body Styled with .lesson-content */}
+        <div class="lesson-content">
+          <slot />
+        </div>
+
+        {/* Lesson Interactive Completion Box */}
+        <div class="mt-14 rounded-xl border border-[#232326] bg-[#0A0A0B] p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono shadow-md">
+          <div class="flex items-center space-x-3.5">
+            <span
+              id="completion-box-icon"
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#A3E635]/10 border border-[#A3E635]/30 text-[#A3E635]"
+            >
+              <CheckCircle className="h-5 w-5" />
+            </span>
+            <div>
+              <h4 class="text-sm font-bold text-white">¿Terminaste esta lección?</h4>
+              <p class="text-xs text-[#9CA3AF]">Marca tu progreso para sincronizar el avance en tu navegador.</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="toggle-completion-btn"
+            data-module-slug={`${courseSlug}/${cleanModuleSlug}`}
+            class="w-full sm:w-auto inline-flex items-center justify-center space-x-2 rounded-xl border border-[#A3E635]/40 bg-[#A3E635]/10 hover:bg-[#A3E635] hover:text-black px-5 py-2.5 text-xs font-bold text-[#A3E635] transition-all cursor-pointer hover:scale-105 active:scale-95"
+          >
+            <span id="completion-btn-icon">✓</span>
+            <span id="completion-btn-text">Marcar como completado</span>
+          </button>
+        </div>
+
+        {/* Navigation Controls Footer: TWO balanced buttons */}
+        <div class="mt-8 border-t border-[#232326] pt-8">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono">
+            {prevModule ? (
+              <a
+                href={`/guias/${courseSlug}/${prevModule.slug}`}
+                class="group flex flex-col justify-between rounded-xl border border-[#232326] bg-[#0A0A0B] p-4 text-xs hover:border-[#22D3EE]/50 hover:bg-[#121217] transition-all hover:scale-[1.01]"
+              >
+                <span class="flex items-center text-[11px] text-[#9CA3AF] mb-1.5 group-hover:text-[#22D3EE] transition-colors">
+                  <ChevronLeft className="h-3.5 w-3.5 mr-1 group-hover:-translate-x-1 transition-transform" />
+                  Anterior
+                </span>
+                <span class="font-bold text-[#EDEDEF] group-hover:text-white line-clamp-2">
+                  {prevModule.title}
+                </span>
+              </a>
+            ) : (
+              <div class="flex flex-col justify-between rounded-xl border border-[#1F1F23] bg-[#0A0A0B]/40 p-4 text-xs opacity-50 cursor-not-allowed">
+                <span class="flex items-center text-[11px] text-[#6B7280] mb-1.5">
+                  <ChevronLeft className="h-3.5 w-3.5 mr-1" />
+                  Anterior
+                </span>
+                <span class="font-bold text-[#6B7280]">
+                  Inicio de la Guía
+                </span>
+              </div>
+            )}
+
+            {nextModule ? (
+              <a
+                href={`/guias/${courseSlug}/${nextModule.slug}`}
+                id="next-module-btn"
+                data-current-slug={`${courseSlug}/${cleanModuleSlug}`}
+                class="group flex flex-col justify-between items-end text-right rounded-xl border border-[#22D3EE]/40 bg-[#22D3EE]/10 p-4 text-xs hover:bg-[#22D3EE]/20 hover:border-[#22D3EE] transition-all hover:scale-[1.01]"
+              >
+                <span class="flex items-center text-[11px] text-[#22D3EE] font-bold mb-1.5 group-hover:translate-x-1 transition-transform">
+                  Siguiente
+                  <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                </span>
+                <span class="font-bold text-[#EDEDEF] group-hover:text-white line-clamp-2">
+                  {nextModule.title}
+                </span>
+              </a>
+            ) : (
+              <a
+                href={`/guias/${courseSlug}`}
+                id="complete-course-btn"
+                data-current-slug={`${courseSlug}/${cleanModuleSlug}`}
+                class="group flex flex-col justify-between items-end text-right rounded-xl border border-[#A3E635]/40 bg-[#A3E635]/15 p-4 text-xs hover:bg-[#A3E635]/25 hover:border-[#A3E635] transition-all hover:scale-[1.01]"
+              >
+                <span class="flex items-center text-[11px] text-[#A3E635] font-bold mb-1.5">
+                  🎉 Guía Completada
+                  <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                </span>
+                <span class="font-bold text-[#EDEDEF] group-hover:text-white">
+                  Volver al Índice de la Guía
+                </span>
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
+
+      {/* Right Column: Table of Contents (TOC) with Scrollspy on Desktop xl: */}
+      <aside class="hidden xl:block xl:col-span-3">
+        <div class="sticky top-24 rounded-xl border border-[#232326] bg-[#15151A] p-5 shadow-xl">
+          <h4 class="font-mono text-xs font-bold uppercase tracking-wider text-[#A3E635] mb-3 flex items-center gap-2 border-b border-[#232326] pb-3">
+            <ListTree className="h-4 w-4 text-[#A3E635]" /> En esta lección
+          </h4>
+
+          {tocHeadings.length > 0 ? (
+            <nav id="toc-nav" class="space-y-1 text-xs font-mono max-h-[calc(100vh-14rem)] overflow-y-auto pr-1">
+              {tocHeadings.map((h) => (
+                <a
+                  href={`#${h.slug}`}
+                  data-target-id={h.slug}
+                  class={`toc-link block py-1.5 transition-all border-l-2 border-transparent leading-snug rounded-r ${
+                    h.depth === 3
+                      ? 'pl-4 text-[#9CA3AF] text-[11px] hover:text-[#22D3EE] hover:border-[#22D3EE]'
+                      : 'pl-2 text-[#EDEDEF] font-semibold text-xs hover:text-[#22D3EE] hover:border-[#22D3EE]'
+                  }`}
+                >
+                  {h.text}
+                </a>
+              ))}
+            </nav>
+          ) : (
+            <p class="text-xs font-mono text-[#9CA3AF] italic">
+              Lección práctica directa.
+            </p>
+          )}
+
+          <div class="mt-6 border-t border-[#232326] pt-4">
+            <a
+              href="#main-content"
+              class="flex items-center text-[11px] font-mono text-[#9CA3AF] hover:text-[#22D3EE] transition-colors"
+            >
+              ↑ Volver arriba
+            </a>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  {/* Mobile Fixed Bottom Navigation Bar */}
+  <div class="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[#232326] bg-[#0A0A0B]/95 backdrop-blur-md p-3 px-4 shadow-[0_-10px_25px_rgba(0,0,0,0.6)]">
+    <div class="flex items-center justify-between gap-3 font-mono text-xs max-w-md mx-auto">
+      {prevModule ? (
+        <a
+          href={`/guias/${courseSlug}/${prevModule.slug}`}
+          class="flex-1 flex items-center justify-center space-x-1 rounded-lg border border-[#232326] bg-[#15151A] py-2 px-3 text-[#9CA3AF] hover:text-white text-center truncate"
+        >
+          <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
+          <span class="truncate">Anterior</span>
+        </a>
+      ) : (
+        <div class="flex-1 flex items-center justify-center rounded-lg border border-[#1F1F23] bg-[#0A0A0B] py-2 px-3 text-[#555] text-center opacity-50 cursor-not-allowed">
+          <span>Inicio</span>
+        </div>
+      )}
+
+      <div class="shrink-0 text-center px-2">
+        <span class="text-[11px] text-[#A3E635] font-bold">
+          {currentIndex + 1}/{modulesList.length}
+        </span>
+      </div>
+
+      {nextModule ? (
+        <a
+          href={`/guias/${courseSlug}/${nextModule.slug}`}
+          class="flex-1 flex items-center justify-center space-x-1 rounded-lg bg-[#22D3EE] py-2 px-3 font-bold text-black hover:bg-[#06b6d4] text-center truncate"
+        >
+          <span class="truncate">Siguiente</span>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+        </a>
+      ) : (
+        <a
+          href={`/guias/${courseSlug}`}
+          class="flex-1 flex items-center justify-center space-x-1 rounded-lg bg-[#A3E635] py-2 px-3 font-bold text-black hover:bg-[#84cc16] text-center truncate"
+        >
+          <span class="truncate">Finalizar 🎉</span>
+        </a>
+      )}
+    </div>
+  </div>
+
+  {/* Client-side Progress, Scroll Progress, TOC Scrollspy & Anchors */}
+  <script is:inline define:vars={{ courseSlug, cleanModuleSlug, totalModules: modulesList.length }}>
+    (function () {
+      const STORAGE_KEY = 'dev-env-pro-progress';
+      const currentSlug = `${courseSlug}/${cleanModuleSlug}`;
+
+      function getProgress() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveProgress(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function updateUI() {
+        const completedList = getProgress();
+        const courseCompletedCount = completedList.filter(function (slug) {
+          return slug.startsWith(courseSlug + '/');
+        }).length;
+
+        // Update progress % and bar
+        var percent = Math.round((courseCompletedCount / totalModules) * 100);
+        var percentLabel = document.getElementById('progress-percentage-label');
+        var barFill = document.getElementById('progress-bar-fill');
+        var badge = document.getElementById('sidebar-progress-badge');
+
+        if (percentLabel) percentLabel.textContent = percent + '% Completado';
+        if (barFill) barFill.style.width = Math.min(100, Math.max(0, percent)) + '%';
+        if (badge) badge.textContent = courseCompletedCount + '/' + totalModules;
+
+        // Update sidebar checkmarks
+        var checkIcons = document.querySelectorAll('[data-check-slug]');
+        checkIcons.forEach(function (el) {
+          var slug = el.getAttribute('data-check-slug');
+          if (completedList.includes(slug)) {
+            el.classList.remove('hidden');
+            el.classList.add('inline-block');
+          } else {
+            el.classList.add('hidden');
+            el.classList.remove('inline-block');
+          }
+        });
+
+        // Update completion button
+        var toggleBtn = document.getElementById('toggle-completion-btn');
+        var btnIcon = document.getElementById('completion-btn-icon');
+        var btnText = document.getElementById('completion-btn-text');
+
+        if (toggleBtn && btnText) {
+          if (completedList.includes(currentSlug)) {
+            toggleBtn.className =
+              'w-full sm:w-auto inline-flex items-center justify-center space-x-2 rounded-xl border border-[#A3E635] bg-[#A3E635] text-black px-5 py-2.5 text-xs font-bold transition-all cursor-pointer hover:bg-[#84cc16] active:scale-95';
+            if (btnIcon) btnIcon.textContent = '✓';
+            btnText.textContent = '¡Lección completada! ✓';
+          } else {
+            toggleBtn.className =
+              'w-full sm:w-auto inline-flex items-center justify-center space-x-2 rounded-xl border border-[#A3E635]/40 bg-[#A3E635]/10 hover:bg-[#A3E635] hover:text-black px-5 py-2.5 text-xs font-bold text-[#A3E635] transition-all cursor-pointer hover:scale-105 active:scale-95';
+            if (btnIcon) btnIcon.textContent = '○';
+            btnText.textContent = 'Marcar como completado';
+          }
+        }
+      }
+
+      // Hook up toggle completion button
+      var toggleBtn = document.getElementById('toggle-completion-btn');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          var list = getProgress();
+          if (list.includes(currentSlug)) {
+            list = list.filter(function (s) { return s !== currentSlug; });
+          } else {
+            list.push(currentSlug);
+          }
+          saveProgress(list);
+          updateUI();
+        });
+      }
+
+      // Hook up Next button auto-completion
+      var nextBtn = document.getElementById('next-module-btn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          var list = getProgress();
+          if (!list.includes(currentSlug)) {
+            list.push(currentSlug);
+            saveProgress(list);
+          }
+        });
+      }
+
+      var completeBtn = document.getElementById('complete-course-btn');
+      if (completeBtn) {
+        completeBtn.addEventListener('click', function () {
+          var list = getProgress();
+          if (!list.includes(currentSlug)) {
+            list.push(currentSlug);
+            saveProgress(list);
+          }
+        });
+      }
+
+      // Scroll Reading Progress Bar
+      window.addEventListener('scroll', function () {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        var progressBar = document.getElementById('scroll-progress-bar');
+        if (progressBar) {
+          progressBar.style.width = Math.min(100, Math.max(0, scrollPercent)) + '%';
+        }
+      }, { passive: true });
+
+      // Headings Anchors & TOC Scrollspy
+      function setupHeadingsAndAnchors() {
+        var content = document.querySelector('.lesson-content');
+        if (!content) return;
+
+        var headings = content.querySelectorAll('h2, h3, h4');
+        headings.forEach(function (heading) {
+          if (!heading.id) {
+            heading.id = heading.textContent
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/(^-|-$)/g, '');
+          }
+
+          if (!heading.querySelector('.heading-anchor')) {
+            var anchor = document.createElement('a');
+            anchor.href = '#' + heading.id;
+            anchor.className = 'heading-anchor';
+            anchor.textContent = '#';
+            anchor.setAttribute('aria-label', 'Enlace directo a esta sección');
+            anchor.setAttribute('title', 'Copiar enlace a esta sección');
+            anchor.addEventListener('click', function () {
+              try {
+                navigator.clipboard.writeText(window.location.origin + window.location.pathname + '#' + heading.id);
+              } catch (err) {}
+            });
+            heading.appendChild(anchor);
+          }
+        });
+
+        // Setup TOC Scrollspy
+        var tocLinks = document.querySelectorAll('.toc-link');
+        if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+          var observer = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                  var id = entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    if (link.getAttribute('data-target-id') === id) {
+                      link.classList.add('text-[#22D3EE]', 'border-[#22D3EE]', 'bg-[#22D3EE]/10', 'font-bold');
+                    } else {
+                      link.classList.remove('text-[#22D3EE]', 'border-[#22D3EE]', 'bg-[#22D3EE]/10', 'font-bold');
+                    }
+                  });
+                }
+              });
+            },
+            {
+              rootMargin: '0px 0px -70% 0px',
+              threshold: 0.1,
+            }
+          );
+
+          headings.forEach(function (h) {
+            observer.observe(h);
+          });
+        }
+      }
+
+      // Initial execution
+      updateUI();
+      setupHeadingsAndAnchors();
+    })();
+  </script>
+</BaseLayout>

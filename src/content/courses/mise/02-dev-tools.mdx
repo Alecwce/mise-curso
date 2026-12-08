@@ -1,0 +1,116 @@
+---
+title: "02. Dev Tools & Versiones Políglotas"
+duration: "15 min"
+icon: "Wrench"
+order: 2
+description: "Gestión multiversión con mise use, install y exec sin shims ni ralentizar tu terminal."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { DevToolsTabs } from '@/components/course/DevToolsTabs';
+import { Badge } from '@/components/ui/badge';
+import { MisePathDiagram } from '@/components/diagrams/MisePathDiagram';
+import { Quiz } from '@/components/course/Quiz';
+
+## Cambia de versión sin rodeos ni shims lentos
+
+Mano, con `mise` puedes fijar versiones globales para tu máquina o locales para cada proyecto. Lo más bacán es que por defecto `mise` inserta los binarios directamente en el `PATH` al hacer `cd`, evitando el overhead de los shims.
+
+### Métricas oficiales de descarga en mise
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">Node.js: core:node • 2,312,631 descargas • 860 versiones</Badge>
+  <Badge variant="lime">Python: core:python • 1,329,159 descargas • 1,050 versiones</Badge>
+  <Badge variant="pink">Go: core:go • 676,041 descargas • 282 versiones</Badge>
+</div>
+
+### Stack más usado en Latam
+
+En las startups y software houses de Perú y Latam, este es el comando mágico que usas en el 90% de proyectos fullstack:
+
+```bash
+mise use node@24 python@3.13 go@1.23
+```
+
+### Tabla Comparativa: `nvm` vs `mise`
+
+| Característica | `nvm` (Legacy) | `mise` (Senior) |
+| :--- | :--- | :--- |
+| **Lenguaje de implementación** | Bash script | Rust nativo (0.01s overhead) |
+| **Soporte Políglota** | Solo Node.js | Node, Python, Go, Rust, Bun, etc. |
+| **Mecanismo de PATH** | Shims lentos | Inyección directa en PATH al `cd` |
+| **Manejo de Tareas y `.env`** | No soportado | Integrado de forma nativa en `mise.toml` |
+
+<MisePathDiagram client:load />
+
+### Comandos clave que debes dominar
+
+- `mise use node@24`: Instala y fija la versión en el `mise.toml` del proyecto actual.
+- `mise use -g python@3.13`: Establece la versión por defecto para todo tu sistema.
+- `mise ls`: Lista todas las herramientas instaladas y activas.
+- `mise exec node@24 -- node index.js`: Corre un comando usando una versión específica sin modificar tu archivo de configuración.
+
+### Ejemplos por lenguaje de desarrollo
+
+<DevToolsTabs client:load />
+
+### Estructura en tu `mise.toml`
+
+<CodeBlock lang="toml" filename="mise.toml" code={`[tools]
+node = "24.15.0"
+python = "3.13"
+go = "1.23"
+terraform = "1.9"
+`} />
+
+<Callout type="warning" title="Cuidado con el modo Shim vs PATH">
+Si usas IDEs como VS Code o WebStorm que no inicializan tu shell interactiva al correr tareas internas, tal vez necesites habilitar los shims de `mise` (`mise settings shims_dir=...`) para que el editor encuentre los ejecutables globales.
+</Callout>
+
+### Reto Ninja de la Lección 🥷
+
+Demuestra que dominas la gestión multiversión respondiendo este test rápido:
+
+<Quiz
+  client:load
+  title="Reto Ninja: Dev Tools & Versiones 🛠️"
+  questions={[
+    {
+      q: "¿Cómo instalas y fijas una versión de herramienta (ej: Node 24) en el mise.toml de tu proyecto actual?",
+      options: [
+        "mise use node@24",
+        "mise download node@24",
+        "nvm use 24"
+      ],
+      correct: 0,
+      explain: "¡Al toque causa! 'mise use node@24' descarga la versión y la fija directamente en el mise.toml de tu proyecto."
+    },
+    {
+      q: "¿Qué comando te permite correr un script con una versión específica sin alterar el archivo de configuración del repo?",
+      options: [
+        "mise switch node@24 index.js",
+        "mise exec node@24 -- node index.js",
+        "mise run node@24 index.js"
+      ],
+      correct: 1,
+      explain: "'mise exec <tool>@<ver> -- <cmd>' corre el binario al vuelo sin tocar tu mise.toml, bien bacán para probar cosas rápidas."
+    },
+    {
+      q: "¿Cuál es la diferencia arquitectónica clave entre mise y gestores antiguos como nvm en la resolución de ejecutables?",
+      options: [
+        "mise inyecta los binarios directamente en el PATH al hacer 'cd' en vez de pasar por shims lentazos",
+        "mise compila los binarios en C++ cada vez que abres la terminal",
+        "mise reemplaza el sistema de archivos del sistema operativo por uno virtual"
+      ],
+      correct: 0,
+      explain: "Mise está programado en Rust nativo y mete los binarios directo al PATH al cambiar de directorio, eliminando el lag de los shims de nvm, mano."
+    }
+  ]}
+/>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. En tu proyecto, ejecuta `mise use go@1.23 python@3.13`.
+2. Revisa cómo se actualizó tu `mise.toml`.
+3. Ejecuta `mise exec python@3.13 -- python3 -c "print('Hola desde Python via mise!')"`.

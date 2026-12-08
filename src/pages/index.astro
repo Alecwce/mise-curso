@@ -1,0 +1,530 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { Terminal } from '@/components/course/Terminal';
+import { CourseCard } from '@/components/course/CourseCard';
+import { YapeSupport } from '@/components/YapeSupport';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import {
+  COURSES,
+  MISE_MODULES,
+  ZSH_MODULES,
+  STARSHIP_MODULES,
+  DOTFILES_MODULES,
+  DOCKER_MODULES,
+  MCP_MODULES,
+  GIT_MODULES,
+  CLI_RUST_MODULES,
+  AGENT_MODULES,
+  TERMUX_MODULES,
+  type CourseModuleItem,
+} from '@/lib/constants';
+import {
+  ArrowRight,
+  FolderKey,
+  GitBranch,
+  GitPullRequest,
+  Star,
+  Terminal as TerminalIcon,
+  Wrench,
+  Zap,
+} from 'lucide-react';
+
+const MODULES_MAP: Record<string, CourseModuleItem[]> = {
+  mise: MISE_MODULES,
+  'zsh-ohmyzsh': ZSH_MODULES,
+  'starship-nerdfonts': STARSHIP_MODULES,
+  'dotfiles-nvim': DOTFILES_MODULES,
+  'docker-dev': DOCKER_MODULES,
+  'mcp-skills': MCP_MODULES,
+  'git-lazygit': GIT_MODULES,
+  'cli-rust': CLI_RUST_MODULES,
+  'agentes-terminal': AGENT_MODULES,
+  termux: TERMUX_MODULES,
+};
+
+const jsonLdItemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Guías Prácticas de Terminal y Entornos de Desarrollo en Español',
+  description:
+    '10 guías interactivas en español para configurar mise, Zsh, Starship, Neovim, Docker, MCPs, Git, CLI Rust, Agentes de IA y Termux.',
+  itemListElement: COURSES.map((course, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: course.title,
+    url: `https://mise-curso.pages.dev/guias/${course.slug}`,
+  })),
+};
+---
+
+<BaseLayout>
+  {/* JSON-LD ItemList Schema */}
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLdItemList)} />
+
+  {/* JSCamp Style 2-Column Hero Section */}
+  <section class="relative overflow-hidden py-16 md:py-24 bg-[#080808]">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        {/* Left Column (60% ~ 7 cols) */}
+        <div class="lg:col-span-7 space-y-6 text-left">
+          {/* Eyebrow */}
+          <div class="inline-flex items-center space-x-2 font-mono text-xs font-bold tracking-widest text-[#A3E635] uppercase">
+            <span class="text-[#22D3EE]">//</span>
+            <span>GUÍAS LIBRES EN ESPAÑOL · 100% GRATIS</span>
+          </div>
+
+          {/* H1 Title with Highlight */}
+          <h1 class="font-mono text-4xl font-extrabold tracking-tight md:text-6xl text-white leading-tight">
+            Tu Terminal, <br />
+            <span class="bg-[#A3E635] text-black px-3 py-1 rounded-lg inline-block transform -rotate-1 shadow-[0_0_25px_rgba(163,230,53,0.3)]">
+              Sin Dolor
+            </span>
+          </h1>
+
+          {/* Subtitle */}
+          <p class="text-sm md:text-base text-[#9CA3AF] max-w-2xl leading-relaxed">
+            Guías interactivas para dominar herramientas de desarrollo senior: <code class="text-[#22D3EE] font-mono">mise</code>, <code class="text-[#22D3EE] font-mono">Zsh</code>, <code class="text-[#22D3EE] font-mono">Starship</code>, <code class="text-[#22D3EE] font-mono">Neovim</code>, <code class="text-[#22D3EE] font-mono">Docker</code> y <code class="text-[#22D3EE] font-mono">MCPs</code>. Cero configuraciones raras, 100% práctico en español.
+          </p>
+
+          {/* Tech Chips */}
+          <div class="flex flex-wrap gap-2 pt-2">
+            <span class="rounded-md border border-[#27272A] bg-[#121214] px-3 py-1 font-mono text-xs text-[#EDEDEF]">
+              ⚡ Guía mise-en-place
+            </span>
+            <span class="rounded-md border border-[#27272A] bg-[#121214] px-3 py-1 font-mono text-xs text-[#EDEDEF]">
+              💻 Guía Zsh + Oh My Zsh
+            </span>
+            <span class="rounded-md border border-[#27272A] bg-[#121214] px-3 py-1 font-mono text-xs text-[#EDEDEF]">
+              ✨ Guía Starship Rust
+            </span>
+            <span class="rounded-md border border-[#27272A] bg-[#121214] px-3 py-1 font-mono text-xs text-[#EDEDEF]">
+              🔧 Guía Neovim + LazyVim
+            </span>
+            <span class="rounded-md border border-[#27272A] bg-[#121214] px-3 py-1 font-mono text-xs text-[#EDEDEF]">
+              🐳 Guía Docker Compose
+            </span>
+            <span class="rounded-md border border-[#27272A] bg-[#121214] px-3 py-1 font-mono text-xs text-[#EDEDEF]">
+              🛡️ Guía MCPs + Skills
+            </span>
+            <span class="rounded-md border border-[#27272A] bg-[#121214] px-3 py-1 font-mono text-xs text-[#EDEDEF]">
+              🌿 Guía Git Pro + Lazygit
+            </span>
+            <span class="rounded-md border border-[#27272A] bg-[#121214] px-3 py-1 font-mono text-xs text-[#EDEDEF]">
+              ⚡ Guía CLI Rust
+            </span>
+            <span class="rounded-md border border-[#27272A] bg-[#121214] px-3 py-1 font-mono text-xs text-[#EDEDEF]">
+              📱 Guía Termux Móvil
+            </span>
+            <span class="rounded-md border border-[#27272A] bg-[#121214] px-3 py-1 font-mono text-xs text-[#EDEDEF]">
+              🤖 Guía Agentes IA
+            </span>
+          </div>
+
+          {/* Stats Bar */}
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 border-y border-[#1F1F23] font-mono">
+            <div>
+              <div class="text-xl font-bold text-white">10 GUÍAS</div>
+              <div class="text-[10px] text-[#9CA3AF]">Completas y libres</div>
+            </div>
+            <div>
+              <div class="text-xl font-bold text-[#A3E635]">70 MÓDULOS</div>
+              <div class="text-[10px] text-[#9CA3AF]">Paso a paso</div>
+            </div>
+            <div>
+              <div class="text-xl font-bold text-[#22D3EE]">100%</div>
+              <div class="text-[10px] text-[#9CA3AF]">Open Source</div>
+            </div>
+            <div>
+              <div class="text-xl font-bold text-[#F472B6]">ILIMITADO</div>
+              <div class="text-[10px] text-[#9CA3AF]">Para siempre</div>
+            </div>
+          </div>
+
+          {/* Action CTAs */}
+          <div class="pt-2 flex flex-col sm:flex-row gap-4">
+            <a href="/guias/mise/01-bienvenida">
+              <Button variant="lime" size="lg" className="w-full sm:w-auto font-mono font-bold cursor-pointer">
+                Explorar Guías Gratis 🚀
+              </Button>
+            </a>
+            <a href="#apoyar">
+              <Button variant="pink" size="lg" className="w-full sm:w-auto font-mono font-bold cursor-pointer">
+                Apoyar con Yape ☕
+              </Button>
+            </a>
+          </div>
+        </div>
+
+        {/* Right Column (40% ~ 5 cols) - Custom Terminal Window Showcase */}
+        <div class="lg:col-span-5 relative">
+          <div class="relative rounded-xl border border-[#27272A] bg-[#0A0A0B] shadow-[0_0_80px_rgba(163,230,53,0.15)] overflow-hidden">
+            {/* Terminal Window Header Bar */}
+            <div class="flex items-center justify-between border-b border-[#27272A] bg-[#121214] px-4 py-3 font-mono text-xs text-[#9CA3AF]">
+              <div class="flex items-center space-x-2">
+                <span class="h-3 w-3 rounded-full bg-red-500/80 inline-block"></span>
+                <span class="h-3 w-3 rounded-full bg-yellow-500/80 inline-block"></span>
+                <span class="h-3 w-3 rounded-full bg-green-500/80 inline-block"></span>
+              </div>
+              <div class="flex items-center space-x-1.5 text-white font-bold text-[11px]">
+                <TerminalIcon className="h-3.5 w-3.5 text-[#A3E635]" />
+                <span>mise-terminal ~ zsh</span>
+              </div>
+              <div class="w-12"></div>
+            </div>
+
+            {/* Interactive Terminal Component */}
+            <div class="p-4 text-left">
+              <Terminal client:load initialCommand="mise use node@26 python@3.13 && eval '$(mise activate zsh)'" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Diagonal Pattern Separator ("/////") */}
+  <div class="h-4 w-full bg-[repeating-linear-gradient(45deg,#A3E635_0,#A3E635_10px,transparent_10px,transparent_20px)] opacity-20 border-y border-[#1F1F23]"></div>
+
+  {/* Course Catalog Grid (3 Columns Desktop) */}
+  <section id="guias" class="py-24 bg-[#0A0A0B]">
+    <div class="mx-auto max-w-7xl px-6">
+      {/* Dynamic "Continuar donde quedaste" Card (Populated via localStorage) */}
+      <div id="continue-learning-widget" class="hidden mb-16">
+        <div class="relative overflow-hidden rounded-2xl border border-[#22D3EE]/40 bg-gradient-to-r from-[#15151A] via-[#0E1726] to-[#15151A] p-6 sm:p-8 shadow-[0_0_40px_rgba(34,211,238,0.15)]">
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="space-y-3 flex-1 min-w-0">
+              <div class="inline-flex items-center space-x-2 rounded-full border border-[#22D3EE]/30 bg-[#22D3EE]/10 px-3 py-1 text-xs font-mono text-[#22D3EE]">
+                <span class="inline-block h-2 w-2 rounded-full bg-[#22D3EE] animate-pulse"></span>
+                <span>📚 Continuar donde quedaste</span>
+              </div>
+
+              <div>
+                <h3 id="continue-course-title" class="font-mono text-xl sm:text-2xl font-bold text-white truncate">
+                  {/* Dynamic course title */}
+                </h3>
+                <p class="text-xs sm:text-sm text-[#9CA3AF] mt-1 flex flex-wrap items-center gap-1.5 font-mono">
+                  <span>Siguiente lección:</span>
+                  <strong id="continue-module-title" class="text-[#A3E635] font-bold"></strong>
+                </p>
+              </div>
+
+              {/* Progress Bar in Continue Card */}
+              <div class="space-y-1.5 max-w-md pt-1">
+                <div class="flex items-center justify-between text-[11px] font-mono text-[#9CA3AF]">
+                  <span id="continue-progress-count"></span>
+                  <span id="continue-progress-percent" class="text-[#22D3EE] font-bold"></span>
+                </div>
+                <div class="h-2 w-full overflow-hidden rounded-full bg-[#0A0A0B]">
+                  <div
+                    id="continue-progress-bar"
+                    class="h-full bg-gradient-to-r from-[#22D3EE] via-[#A3E635] to-[#F472B6] transition-all duration-500 rounded-full"
+                    style="width: 0%"
+                  ></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="shrink-0 w-full md:w-auto">
+              <a id="continue-cta-link" href="/guias/mise/01-bienvenida" class="block">
+                <Button variant="cyan" size="lg" className="w-full md:w-auto font-mono font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(34,211,238,0.25)] hover:scale-105 transition-transform cursor-pointer">
+                  <span>Continuar Lección</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mb-16 space-y-3">
+        <Badge variant="lime">Catálogo Oficial de Guías</Badge>
+        <h2 class="font-mono text-3xl md:text-4xl font-bold text-white">
+          Módulos Prácticos y Lecciones Destacadas
+        </h2>
+        <p class="text-sm text-[#9CA3AF] max-w-xl mx-auto">
+          Explora las guías completas en español de cada herramienta. Haz clic para leer la primera clase al instante.
+        </p>
+      </div>
+
+      {/* 3 Columns Grid */}
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {COURSES.map((course, idx) => (
+          <CourseCard
+            client:load
+            course={course}
+            index={idx}
+            modulesPreview={MODULES_MAP[course.slug] || []}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* El Dolor que Resuelve Section */}
+  <section class="py-20 border-t border-[#1F1F23] bg-[#080808]">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="text-center mb-14">
+        <Badge variant="cyan">Ventajas Pro</Badge>
+        <h2 class="mt-3 font-mono text-3xl md:text-4xl font-bold text-white">
+          ¿Por qué aprender con nuestras guías?
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Card variant="glow-cyan" className="bg-[#0A0A0B] border-[#1F1F23] p-6">
+          <div class="h-10 w-10 flex items-center justify-center rounded-lg bg-[#22D3EE]/10 border border-[#22D3EE]/30 text-[#22D3EE] mb-4">
+            <Wrench className="h-5 w-5" />
+          </div>
+          <h3 class="font-mono text-lg font-bold text-white mb-2">Cero Configuración Rara</h3>
+          <p class="text-xs md:text-sm text-[#9CA3AF] leading-relaxed">
+            Sin instalaciones complejas ni scripts opacos. Cada comando está probado y listo para producción.
+          </p>
+        </Card>
+
+        <Card variant="glow-pink" className="bg-[#0A0A0B] border-[#1F1F23] p-6">
+          <div class="h-10 w-10 flex items-center justify-center rounded-lg bg-[#F472B6]/10 border border-[#F472B6]/30 text-[#F472B6] mb-4">
+            <FolderKey className="h-5 w-5" />
+          </div>
+          <h3 class="font-mono text-lg font-bold text-white mb-2">Español Senior Dev</h3>
+          <p class="text-xs md:text-sm text-[#9CA3AF] leading-relaxed">
+            Sin traducciones literales o lenguaje robótico. Explicaciones directas al grano con ejemplos de trabajo real.
+          </p>
+        </Card>
+
+        <Card variant="glow-cyan" className="bg-[#0A0A0B] border-[#1F1F23] p-6">
+          <div class="h-10 w-10 flex items-center justify-center rounded-lg bg-[#A3E635]/10 border border-[#A3E635]/30 text-[#A3E635] mb-4">
+            <Zap className="h-5 w-5" />
+          </div>
+          <h3 class="font-mono text-lg font-bold text-white mb-2">Productividad Instantánea</h3>
+          <p class="text-xs md:text-sm text-[#9CA3AF] leading-relaxed">
+            Pasa de un entorno lento a una terminal ultrarrápida configurada en menos de 10 minutos.
+          </p>
+        </Card>
+      </div>
+    </div>
+  </section>
+
+  {/* Community & Support Section (Replacing Precios) */}
+  <section id="apoyar" class="py-24 border-t border-[#1F1F23] bg-[#0A0A0B]">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="text-center mb-16 space-y-3">
+        <Badge variant="lime">Comunidad Open Source</Badge>
+        <h2 class="font-mono text-3xl md:text-4xl font-bold text-white">
+          Gratis para siempre, sostenido por su comunidad
+        </h2>
+        <p class="text-sm text-[#9CA3AF] max-w-2xl mx-auto leading-relaxed">
+          Proyectos educativos de código abierto para desarrolladores en español. Tu apoyo hace posible mantener y expandir las guías.
+        </p>
+      </div>
+
+      {/* 3 Columns Community Grid */}
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+        
+        {/* Card 1: ☕ Invítame un café (Yape Support) */}
+        <div class="flex flex-col">
+          <YapeSupport client:load />
+        </div>
+
+        {/* Card 2: ⭐ Sígueme en GitHub */}
+        <div class="relative flex flex-col justify-between rounded-xl border border-[#A3E635]/40 bg-[#15151A] p-6 md:p-8 text-center shadow-[0_0_30px_rgba(163,230,53,0.1)]">
+          <div class="absolute -top-3 right-6">
+            <Badge variant="lime" className="flex items-center space-x-1">
+              <Star className="h-3 w-3 mr-1 fill-current" /> GITHUB
+            </Badge>
+          </div>
+
+          <div class="w-full space-y-4">
+            <div class="h-12 w-12 mx-auto flex items-center justify-center rounded-2xl bg-[#A3E635]/10 border border-[#A3E635]/30 text-[#A3E635]">
+              <Star className="h-6 w-6 fill-current" />
+            </div>
+
+            <h3 class="font-mono text-2xl font-bold text-white">
+              Sígueme en GitHub
+            </h3>
+
+            <p class="text-xs md:text-sm text-[#9CA3AF] max-w-sm mx-auto leading-relaxed">
+              El repo del curso se hace público pronto 👀. Mientras tanto, sígueme para no perderte el lanzamiento.
+            </p>
+
+            <div class="py-4 flex flex-col items-center justify-center">
+              <div class="rounded-xl border border-[#232326] bg-[#0A0A0B] p-5 text-left font-mono text-xs text-[#EDEDEF] w-full space-y-2">
+                <div class="text-[#A3E635] font-bold flex items-center gap-1.5">
+                  <Star className="h-3.5 w-3.5 fill-current" />
+                  <span>github.com/Alecwce</span>
+                </div>
+                <p class="text-[11px] text-[#9CA3AF] leading-relaxed">
+                  Sígueme en GitHub para enterarte del lanzamiento del código abierto y nuevas guías.
+                </p>
+                <div class="text-[10px] text-[#22D3EE] pt-1">
+                  Desarrollado para la comunidad dev en español
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 w-full pt-4 border-t border-[#232326]">
+            <a
+              href="https://github.com/Alecwce"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block w-full"
+            >
+              <Button
+                variant="lime"
+                className="w-full flex items-center justify-center font-mono font-bold cursor-pointer hover:scale-105 transition-transform"
+              >
+                <Star className="mr-2 h-4 w-4 fill-current" /> Seguir en GitHub ⭐
+              </Button>
+            </a>
+          </div>
+        </div>
+
+        {/* Card 3: 🤝 Propón una guía */}
+        <div class="relative flex flex-col justify-between rounded-xl border border-[#22D3EE]/40 bg-[#15151A] p-6 md:p-8 text-center shadow-[0_0_30px_rgba(34,211,238,0.1)]">
+          <div class="absolute -top-3 right-6">
+            <Badge variant="cyan" className="flex items-center space-x-1">
+              <GitPullRequest className="h-3 w-3 mr-1" /> FEEDBACK
+            </Badge>
+          </div>
+
+          <div class="w-full space-y-4">
+            <div class="h-12 w-12 mx-auto flex items-center justify-center rounded-2xl bg-[#22D3EE]/10 border border-[#22D3EE]/30 text-[#22D3EE]">
+              <GitPullRequest className="h-6 w-6" />
+            </div>
+
+            <h3 class="font-mono text-2xl font-bold text-white">
+              Propón una guía
+            </h3>
+
+            <p class="text-xs md:text-sm text-[#9CA3AF] max-w-sm mx-auto leading-relaxed">
+              ¿Qué guía quieres que prepare después? Escríbeme y la chambeamos.
+            </p>
+
+            <div class="py-4 flex flex-col items-center justify-center">
+              <div class="rounded-xl border border-[#232326] bg-[#0A0A0B] p-5 text-left font-mono text-xs text-[#EDEDEF] w-full space-y-2">
+                <div class="text-[#22D3EE] font-bold flex items-center gap-1.5">
+                  <GitBranch className="h-3.5 w-3.5" />
+                  <span>Nuevas Guías &amp; Sugerencias</span>
+                </div>
+                <p class="text-[11px] text-[#9CA3AF] leading-relaxed">
+                  ¿Tienes en mente un tema de DevOps, CLI o productividad terminal? Todo feedback suma.
+                </p>
+                <div class="text-[10px] text-[#A3E635] pt-1">
+                  Construyamos juntos el mejor contenido dev en español
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 w-full pt-4 border-t border-[#232326]">
+            <a
+              href="https://github.com/Alecwce"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block w-full"
+            >
+              <Button
+                variant="cyan"
+                className="w-full flex items-center justify-center font-mono font-bold cursor-pointer hover:scale-105 transition-transform"
+              >
+                <GitBranch className="mr-2 h-4 w-4" /> Escribirme en GitHub 💬
+              </Button>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  {/* Client-side script: "Continuar donde quedaste" widget hydration */}
+  <script is:inline define:vars={{ coursesData: COURSES, modulesMapData: MODULES_MAP }}>
+    (function () {
+      const STORAGE_KEY = 'dev-env-pro-progress';
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (!stored) return;
+        const completedSlugs = JSON.parse(stored);
+        if (!Array.isArray(completedSlugs) || completedSlugs.length === 0) return;
+
+        let targetCourse = null;
+        let targetModule = null;
+        let completedInCourse = 0;
+        let courseModules = [];
+
+        // Check recent completed slugs in reverse order
+        for (let i = completedSlugs.length - 1; i >= 0; i--) {
+          const slug = completedSlugs[i];
+          const cSlug = slug.split('/')[0];
+          const course = coursesData.find(function (c) { return c.slug === cSlug; });
+          if (course) {
+            const modules = modulesMapData[cSlug] || [];
+            const nextMod = modules.find(function (m) {
+              return !completedSlugs.includes(cSlug + '/' + m.slug);
+            });
+            if (nextMod) {
+              targetCourse = course;
+              targetModule = nextMod;
+              courseModules = modules;
+              completedInCourse = modules.filter(function (m) {
+                return completedSlugs.includes(cSlug + '/' + m.slug);
+              }).length;
+              break;
+            }
+          }
+        }
+
+        // Fallback: check any course that was started and has pending modules
+        if (!targetCourse) {
+          for (let j = 0; j < coursesData.length; j++) {
+            const course = coursesData[j];
+            const modules = modulesMapData[course.slug] || [];
+            const nextMod = modules.find(function (m) {
+              return !completedSlugs.includes(course.slug + '/' + m.slug);
+            });
+            const hasStarted = modules.some(function (m) {
+              return completedSlugs.includes(course.slug + '/' + m.slug);
+            });
+            if (nextMod && hasStarted) {
+              targetCourse = course;
+              targetModule = nextMod;
+              courseModules = modules;
+              completedInCourse = modules.filter(function (m) {
+                return completedSlugs.includes(course.slug + '/' + m.slug);
+              }).length;
+              break;
+            }
+          }
+        }
+
+        // Render card if next module was identified
+        if (targetCourse && targetModule) {
+          const widget = document.getElementById('continue-learning-widget');
+          const titleEl = document.getElementById('continue-course-title');
+          const modTitleEl = document.getElementById('continue-module-title');
+          const countEl = document.getElementById('continue-progress-count');
+          const percentEl = document.getElementById('continue-progress-percent');
+          const barEl = document.getElementById('continue-progress-bar');
+          const ctaLink = document.getElementById('continue-cta-link');
+
+          const percent = Math.round((completedInCourse / courseModules.length) * 100);
+
+          if (titleEl) titleEl.textContent = targetCourse.title;
+          if (modTitleEl) modTitleEl.textContent = targetModule.title;
+          if (countEl) countEl.textContent = completedInCourse + '/' + courseModules.length + ' módulos';
+          if (percentEl) percentEl.textContent = percent + '%';
+          if (barEl) barEl.style.width = percent + '%';
+          if (ctaLink) ctaLink.setAttribute('href', '/guias/' + targetCourse.slug + '/' + targetModule.slug);
+
+          if (widget) {
+            widget.classList.remove('hidden');
+          }
+        }
+      } catch (e) {
+        // Fail gracefully
+      }
+    })();
+  </script>
+</BaseLayout>

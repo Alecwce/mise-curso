@@ -1,0 +1,4 @@
+/cursos/* /guias/:splat 301
+/curso/* /guias/:splat 301
+/lecciones/* /guias/:splat 301
+/cursos /guias/mise/01-bienvenida 301

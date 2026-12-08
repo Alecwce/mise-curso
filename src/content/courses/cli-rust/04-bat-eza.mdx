@@ -1,0 +1,46 @@
+---
+title: "04. bat + eza: Reemplazando cat y ls con Sintaxis y Git Status"
+duration: "10 min"
+icon: "Sparkles"
+order: 4
+description: "Mejora la legibilidad visual de tu terminal con bat (resaltado de código) y eza (iconos y árbol de directorios)."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Badge } from '@/components/ui/badge';
+
+## La terminal ya no tiene por qué ser texto monocromático plano
+
+Con **bat** y **eza**, cada archivo que inspeccionas y cada directorio que listas se presenta con colores, números de línea, iconos de Nerd Fonts y el estado actual en Git (modificado, nuevo, ignorado).
+
+<div className="flex flex-wrap gap-2 my-4">
+  <Badge variant="cyan">bat: Syntax Highlighting</Badge>
+  <Badge variant="lime">eza: Git Integration</Badge>
+  <Badge variant="pink">Nerd Fonts Icons</Badge>
+</div>
+
+### Configuración de alias ninja en tu shell
+
+Agrega estos alias en tu `~/.zshrc` para sustituir `cat` y `ls` automáticamente:
+
+<CodeBlock lang="bash" filename="~/.zshrc" code={`# Reemplazo de ls con eza
+alias ls="eza --icons --group-directories-first"
+alias ll="eza -lah --icons --git --group-directories-first"
+alias tree="eza --tree --icons --level=3"
+
+# Reemplazo de cat con bat
+alias cat="bat --paging=never --style=plain"
+`} />
+
+### Vista previa con git diff integrado en `bat`
+
+`bat` detecta si estás en un repositorio Git y muestra barras laterales verdes `+`, rojas `-` y amarillas `~` para los cambios no commiteados:
+
+<CodeBlock lang="bash" filename="terminal" code={`# Mostrar archivo con números de línea y diff de Git
+bat src/lib/constants.ts
+`} />
+
+<Callout type="tip" title="Temas visuales para bat">
+Corre `bat --list-themes` para ver temas disponibles como `Dracula`, `Nord`, `TwoDark` y `Catppuccin`.
+</Callout>

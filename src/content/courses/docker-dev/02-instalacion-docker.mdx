@@ -1,0 +1,73 @@
+---
+title: "02. Instalación con Mise y Docker Desktop"
+duration: "10 min"
+icon: "Wrench"
+order: 2
+description: "Configura Docker Engine o Docker Desktop en Linux, macOS y Windows integrando docker CLI con mise."
+---
+
+import { CodeBlock } from '@/components/course/CodeBlock';
+import { Callout } from '@/components/course/Callout';
+import { Terminal } from '@/components/course/Terminal';
+import { TerminalSim } from '@/components/course/TerminalSim';
+
+## Instalación Limpia en Linux, macOS y Windows
+
+Causita, instalar Docker varía según tu sistema operativo. En macOS y Windows se usa **Docker Desktop** (o OrbStack), mientras que en Linux instalas el motor nativo **Docker Engine** sin interfaz gráfica.
+
+<Terminal client:load initialCommand="mise use docker-cli@latest" outputLines={["mise docker-cli@latest ✓ installed", "docker CLI listo en tu PATH ⚡"]} />
+
+### Opción 1: Linux (Ubuntu / Debian / Fedora)
+
+<CodeBlock lang="bash" filename="install-linux.sh" code={`# 1. Instalar el demonio de Docker Engine nativo
+curl -fsSL https://get.docker.com -o get-docker.sh
+sudo sh get-docker.sh
+
+# 2. Agregar tu usuario al grupo docker para NO usar sudo en cada comando
+sudo usermod -aG docker $USER
+
+# 3. Reiniciar sesión de terminal y activar el servicio
+sudo systemctl enable --now docker
+`} />
+
+<TerminalSim
+  client:load
+  where="Laptop"
+  title="Primer Contenedor con Docker"
+  steps={[
+    {
+      cmd: "docker --version",
+      output: "Docker version 27.5.1, build 9f9e405",
+      note: "Verifica que el binario de Docker esté correctamente instalado y en tu PATH."
+    },
+    {
+      cmd: "docker pull alpine:latest",
+      output: "latest: Pulling from library/alpine\n66c24522f77e: Pull complete\nDigest: sha256:56fa17d2a7e7f168a043a2712e63aed1f8543ae400c860b9101cf73b22a24553\nStatus: Downloaded newer image for alpine:latest",
+      note: "Descarga la imagen oficial ultraligera de Alpine Linux (~3MB) desde Docker Hub."
+    },
+    {
+      cmd: "docker run --rm alpine echo '¡Habla causa! Contenedor ejecutado al 100% 🚀'",
+      output: "¡Habla causa! Contenedor ejecutado al 100% 🚀",
+      note: "Ejecuta un contenedor aislado efímero (--rm) que corre el comando y libera la memoria de inmediato."
+    }
+  ]}
+/>
+
+### Opción 2: macOS & Windows (Docker Desktop / OrbStack)
+
+- **macOS / Windows**: Descarga e instala [Docker Desktop](https://www.docker.com/products/docker-desktop/) o la alternativa ultrarrápida [OrbStack](https://orbstack.dev/).
+- En la terminal, instala las herramientas del CLI mediante `mise`:
+
+```bash
+mise use -g docker-cli@latest docker-compose@latest
+```
+
+<Callout type="warning" title="Permisos en Linux sin sudo">
+Si al ejecutar `docker ps` obtienes un error `Permission denied while trying to connect to the Docker daemon socket`, recuerda hacer `sudo usermod -aG docker $USER` y reiniciar sesión en Linux.
+</Callout>
+
+### Ejercicio Práctico Ninja 🥷
+
+1. Asegúrate de tener el servicio de Docker activo en tu máquina.
+2. Ejecuta `docker info` para verificar que el cliente pueda conectarse con el daemon.
+3. Verifica la versión de Compose ejecutando `docker compose version`.
